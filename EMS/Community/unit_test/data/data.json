@@ -1,0 +1,60 @@
+{
+
+  "simulation": {
+    "delta_t": 60
+  },
+
+  "economic_params": {
+    "CPR": 0.026,
+    "max_BTAU_m": 0.61,
+    "TRAS_e": 8.48,
+    "Pz": 3.2,
+    "TP_CE": 110,
+    "PR_3": 150,
+    "P_pur": 0.212,
+    "VAT": 0.1,
+    "u_pv": 0.047,
+    "bill_fixed_costs": 0.0029
+  },
+
+  "architecture": {
+
+    "mg0": {
+      "pv_plant": {
+        "pv_price": 7400
+      },
+      "ESS": {
+        "model": "linear",
+        "Q": 2,
+        "P_S_max": 1,
+        "a": 694,
+        "b": 0.795,
+        "B": 4500,
+        "eta": 0.98,
+        "SoE_0": 0.50,
+        "V_n": 48,
+        "SoE_min": 0.15,
+        "SoE_max": 0.95,
+        "Q_n": 4
+      },
+      "FC": {
+        "model": "none",
+        "max_pow": 1000,
+        "P_O2": 0.49,
+        "P_H2": 0.49,
+        "C_O2": 1.27,
+        "l": 0.02,
+        "A": 120,
+        "elec_A": 16,
+        "inst_cost": 5500,
+        "h2_price": 14,
+        "J_max": 2.5,
+        "T": 298.15,
+        "life": 20000,
+        "c_o_m": 0.014
+      }
+    }
+
+  }
+  
+}
