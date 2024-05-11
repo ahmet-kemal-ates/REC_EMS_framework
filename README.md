@@ -1,3 +1,23 @@
 # REC_EMS_framework
-Newest version of REC
-DAN
+
+> repository -----|- Benchmark > 
+                            |- exact algorithms for benchmark optimization
+                       
+                  |- EMS >
+                            |- community architecture class
+                            |- problem formulation with objective function definition
+                            
+                  |- Trainer >  
+                            |- Optimizer or optimization algorithm framework
+                            
+                  |- Utility > 
+                            |- class for data saving and plotting
+
+                  |- Predictor > 
+                            |- prediction algorithms framework
+                  
+                  |- data > 
+                            |- simulation settings and raw data, i.e. predictions
+                            
+                  |- main.py 
+                 
