@@ -4,7 +4,7 @@
     "Trainer": "GA",
     "Approach": "hier",
     "Parallelization": "yes",
-    "Simulation": "offline",
+    "Simulation": "offline_benchmark",
     "Online window": 7,
     "Executions": 1,
     "Seed": 10
@@ -37,8 +37,8 @@
         "model": "linear",
         "Q": 5,
         "P_S_max": 7,
-        "a": 694,
-        "b": 0.795,
+        "a": 1100,
+        "b": 1.8,
         "B": 4500,
         "eta": 0.98,
         "SoE_0": 0.50,
@@ -57,11 +57,11 @@
         "model": "linear",
         "Q": 5,
         "P_S_max": 7,
-        "a": 694,
-        "b": 0.795,
+        "a": 1100,
+        "b": 1.8,
         "B": 4500,
         "eta": 0.98,
-        "SoE_0": 0.50,
+        "SoE_0": 0.75,
         "V_n": 48,
         "SoE_min": 0.15,
         "SoE_max": 0.95,
@@ -77,11 +77,91 @@
         "model": "linear",
         "Q": 5,
         "P_S_max": 7,
-        "a": 694,
-        "b": 0.795,
+        "a": 1100,
+        "b": 1.8,
         "B": 4500,
         "eta": 0.98,
-        "SoE_0": 0.50,
+        "SoE_0": 0.95,
+        "V_n": 48,
+        "SoE_min": 0.15,
+        "SoE_max": 0.95,
+        "Q_n": 5
+      }
+    },
+
+    "mg3": {
+      "pv_plant": {
+        "pv_price": 6000
+      },
+      "ESS": {
+        "model": "linear",
+        "Q": 5,
+        "P_S_max": 7,
+        "a": 1100,
+        "b": 1.8,
+        "B": 4500,
+        "eta": 0.98,
+        "SoE_0": 0.95,
+        "V_n": 48,
+        "SoE_min": 0.15,
+        "SoE_max": 0.95,
+        "Q_n": 5
+      }
+    },
+
+    "mg4": {
+      "pv_plant": {
+        "pv_price": 6000
+      },
+      "ESS": {
+        "model": "linear",
+        "Q": 5,
+        "P_S_max": 7,
+        "a": 1100,
+        "b": 1.8,
+        "B": 4500,
+        "eta": 0.98,
+        "SoE_0": 0.95,
+        "V_n": 48,
+        "SoE_min": 0.15,
+        "SoE_max": 0.95,
+        "Q_n": 5
+      }
+    },
+
+    "mg5": {
+      "pv_plant": {
+        "pv_price": 6000
+      },
+      "ESS": {
+        "model": "linear",
+        "Q": 5,
+        "P_S_max": 7,
+        "a": 1100,
+        "b": 1.8,
+        "B": 4500,
+        "eta": 0.98,
+        "SoE_0": 0.15,
+        "V_n": 48,
+        "SoE_min": 0.15,
+        "SoE_max": 0.95,
+        "Q_n": 5
+      }
+    },
+
+    "mg6": {
+      "pv_plant": {
+        "pv_price": 6000
+      },
+      "ESS": {
+        "model": "linear",
+        "Q": 5,
+        "P_S_max": 7,
+        "a": 1100,
+        "b": 1.8,
+        "B": 4500,
+        "eta": 0.98,
+        "SoE_0": 0.55,
         "V_n": 48,
         "SoE_min": 0.15,
         "SoE_max": 0.95,
