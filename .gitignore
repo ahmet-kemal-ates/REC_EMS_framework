@@ -120,3 +120,4 @@ share/
 # mypy
 .mypy_cache/
 
+.idea
