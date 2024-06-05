@@ -1,4 +1,6 @@
 import json
+
+from Benchmark.ScipySolver import ScipySolver
 from EMS.Community.Community import Community
 from Trainer.Dataset.Dataset import Dataset
 from EMS.Problem.Problem import Problem
@@ -384,6 +386,27 @@ if simulation == "online":
     elif approach == "self":
         raise ValueError('[*CIPAR*] Use offline simulation for self-consumption approach')
     print(f"[*CIPAR*]: ONLINE SIMULATION END")
+# offline benchmark simulation
+if simulation == 'offline_benchmark':
+    print("[*CIPAR*]: BENCHMARK (OFFLINE) SIMULATION START")
+    min_to_h = 1 / 60
+    tsls_per_h = int((1 / (community.delta_t * min_to_h)))
+    tsls_per_day = tsls_per_h * 24
+    dataset_l = len(dataset.dataset[0])
+    start_tr = 0
+    end_tr = dataset_l - tsls_per_day
+    start_ts = dataset_l - tsls_per_day
+    end_ts = dataset_l
+    _, test_set = dataset.get_training_test_sets(start_tr, end_tr, start_ts, end_ts)
+    data = {"dataset": test_set, "community": community}
+    optimizer = ScipySolver(data)
+    community = data['community']
+    dataset = data['dataset']
+    cost, no_pv_cost, sel_cons_cost = optimizer.optimize()
+    print(f'Optimal hierachical cost: {cost}')
+    print(f'No PV cost: {no_pv_cost}')
+    print(f'Self-consumption cost: {sel_cons_cost}')
+    print(f"[*CIPAR*]: BENCHMARK (OFFLINE) SIMULATION END")
 
 
 

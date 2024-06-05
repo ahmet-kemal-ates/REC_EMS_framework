@@ -59,7 +59,7 @@ class ESS:
         en = abs(p_GL_S * delta_t) / self.Q
         self.SoE = self.SoE - en
         lack = 0
-        if self.SoE < self.SoE_max:
+        if self.SoE < self.SoE_min:
             self.SoE = self.SoE_min
             lack = (self.SoE_min - self.SoE) * self.Q
         return lack
