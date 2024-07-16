@@ -48,14 +48,15 @@ min_daily_costs_per_ex = []
 min_monthly_costs_per_ex = []
 # offline simulation
 if simulation == "offline":
-    print("[*CIPAR*]: OFFLINE SIMULATION START")
+    # consider 364 days as training set and the last day of the year as test set
     start_tr = 0
     end_tr = dataset_l - tsls_per_day
     start_ts = dataset_l - tsls_per_day
     end_ts = dataset_l
     trainig_set, test_set = dataset.get_training_test_sets(start_tr, end_tr, start_ts, end_ts)
-    # hiearchical EMS approach
+    # perform simulation for the hiearchical EMS approach
     if approach == "hier":
+        print("[*CIPAR*]: OFFLINE HIERARCHICAL SIMULATION START")
         best_inds = []
         costs_c_tr = []
         d_costs_c_tr = []
@@ -77,8 +78,9 @@ if simulation == "offline":
         no_pv_costs_mg = []
         no_pv_d_costs_mg = []
         no_pv_mo_costs_mg = []
+        # perform simulation for a given number of executions (for stochastic algorithms)
         for e in range(executions):
-            # training
+            # train the model
             model_data_tr = {"dataset": trainig_set, "community": community, "approach": approach}
             opt_results = trainer.train(problem, par, model_data_tr)
             best_ind = opt_results[1].tolist()
@@ -98,7 +100,7 @@ if simulation == "offline":
             no_pv_costs_mg_tr.append(results_tr['community']['mean_no_pv_cost_per_mg'])
             no_pv_d_costs_mg_tr.append(results_tr['community']['mean_no_pv_daily_cost_per_mg'])
             no_pv_mo_costs_mg_tr.append(results_tr['community']['mean_no_pv_monthly_cost_per_mg'])
-            # test
+            # test the model
             model_data_ts = {"dataset": test_set, "community": community, "approach": approach}
             min_cost = np.round(problem.hier_of(best_ind, model_data_ts),3)
             results = utility.get_results(simulation, test_set, min_cost, community, best_ind)
@@ -170,21 +172,25 @@ if simulation == "offline":
         utility.save_results_over_exs(simulation, approach, 'test', results_exs)
         utility.save_and_plot_FIS(simulation, approach, mean_best_ind, ems)
         utility.plot_mgs_data(community, simulation, approach, 'test')
-        print(f"[*CIPAR*]: OFFLINE SIMULATION END")
-    # self-consumption EMS approach
+        print(f"[*CIPAR*]: OFFLINE HIERARCHICAL SIMULATION END")
+    # self-consumption EMS approach (always offline)
     elif approach == "self":
+        print("[*CIPAR*]: SELF-CONSUMPTIN (OFFLINE) SIMULATION START")
         model_data_ts = {"dataset": test_set, "community": community, "approach": approach}
-        min_cost = np.round(problem.self_of(model_data_ts, "test"), 3)
+        self_cost = np.round(problem.self_of(model_data_ts, "test"), 3)
+        # set the best indivisual to None, since there is not optimizatin here
         best_ind = None
+        # set executions to zero, since no more than one execution is needed here
         e = 0
-        results = utility.get_results(simulation, test_set, min_cost, community, best_ind)
+        results = utility.get_results(simulation, test_set, self_cost, community, best_ind)
         utility.save_results(simulation, approach, "test", e, results)
         utility.plot_mgs_data(community, simulation, approach, 'test')
-        print(f"[*CIPAR*]: OFFLINE SIMULATION END")
+        print(f"[*CIPAR*]: SELF-CONSUMPTION (OFFLINE) SIMULATION END")
 # online simulation
 if simulation == "online":
     print("[*CIPAR*]: ONLINE SIMULATION START")
     daily_min_costs = []
+    # set the time window for online training
     tr_window_tsls = tr_window * tsls_per_day
     # hierarchical EMS approach
     if approach == "hier":
@@ -236,23 +242,25 @@ if simulation == "online":
                 mg_level_results[key] = value
             test_set = None
             for i in range(tsls_per_day):
+                # prepare training and test sets
                 start_tr = dataset_l - tsls_per_day + i - tr_window_tsls
                 end_tr = dataset_l - tsls_per_day + i
                 start_ts = dataset_l - tsls_per_day + i
                 end_ts = dataset_l - tsls_per_day + i + 1
                 trainig_set, test_set = dataset.get_training_test_sets(start_tr, end_tr, start_ts, end_ts)
+                # train the model
                 model_data_tr = {"dataset": trainig_set, "community": community, "approach": approach}
                 opt_results = trainer.train(problem, par, model_data_tr)
                 best_ind = opt_results[1].tolist()
                 best_inds.append(best_ind)
                 best_of_tr = opt_results[2].tolist()
                 min_cost_tr = np.round(best_of_tr[0])
-                # test
+                # test the model
                 model_data_ts = {"dataset": test_set, "community": community, "approach": approach}
                 if i > 0:
                     for mg in range(community.n_MGs):
                         community.nodes[mg].recover_online_state()
-                # results for the single timeslot
+                # get results for the single timeslot
                 min_cost_tsl = np.round(problem.hier_of(best_ind, model_data_ts), 3)
                 results_tsl = utility.get_results(simulation, test_set, min_cost_tsl, community, best_ind)
                 min_costs_tsl.append(min_cost_tsl)

@@ -3,8 +3,8 @@
     "EMS": "FIS",
     "Trainer": "GA",
     "Approach": "hier",
-    "Parallelization": "yes",
-    "Simulation": "offline_benchmark",
+    "Parallelization": "no",
+    "Simulation": "online",
     "Online window": 7,
     "Executions": 1,
     "Seed": 10

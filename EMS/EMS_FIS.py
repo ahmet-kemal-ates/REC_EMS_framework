@@ -21,10 +21,10 @@ class EMS_FIS(EMS):
     :return alpha_vector: EMS decisions
     :rtype alpha_vector: list
     '''
-    def infer(self, Community, encoded_model, SoE_input_vector):
+    def infer(self, encoded_model, soe_input_vector):
         self.load_fis_data()
         self.decode(encoded_model)
-        alpha_vector = self.get_output(SoE_input_vector)
+        alpha_vector = self.get_output(soe_input_vector)
         return alpha_vector
 
     '''
@@ -164,7 +164,7 @@ class EMS_FIS(EMS):
     :return alpha_vector: HEMS decisions
     :rtype alpha_vector: list
     '''
-    def get_output(self, SoE_input_vector):
+    def get_output(self, soe_input_vector):
         SoE = ctrl.Antecedent(np.arange(0, 1, 0.01), 'SoE')
         alpha = ctrl.Consequent(np.arange(0, 1, 0.01), 'alpha')
         SoE["very_low"] = fuzz.trapmf(SoE.universe, self.fis_data["abscissas_MF_1_i"])
@@ -255,12 +255,12 @@ class EMS_FIS(EMS):
         simulator = ctrl.ControlSystemSimulation(infer_sys)
         alpha_vector = [0] * self.community.n_MGs
         for i in range(0, self.community.n_MGs):
-            simulator.input['SoE'] = SoE_input_vector[i]
+            simulator.input['SoE'] = soe_input_vector[i]
             simulator.output['alpha'] = 0.5
             try:
                 simulator.compute()
             except:
-                print('***CIPAR ***: FIS no firing rule!')
+                print('[*CIPAR *]: FIS no firing rule!')
             alpha_vector[i] = round(simulator.output['alpha'], 2)
         return alpha_vector
 
