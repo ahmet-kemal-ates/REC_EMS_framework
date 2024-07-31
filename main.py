@@ -25,7 +25,7 @@ if par == "yes":
     par = True
 else:
     par = False
-community = Community(0)
+community = Community()
 dataset = Dataset()
 utility = Utility()  # for saving and plotting data
 ems = None
@@ -54,7 +54,7 @@ if simulation == "offline":
     start_ts = dataset_l - tsls_per_day
     end_ts = dataset_l
     trainig_set, test_set = dataset.get_training_test_sets(start_tr, end_tr, start_ts, end_ts)
-    # perform simulation for the hiearchical EMS approach
+    # perform simulation for the hierarchical EMS approach
     if approach == "hier":
         print("[*CIPAR*]: OFFLINE HIERARCHICAL SIMULATION START")
         best_inds = []
@@ -81,15 +81,21 @@ if simulation == "offline":
         # perform simulation for a given number of executions (for stochastic algorithms)
         for e in range(executions):
             # train the model
-            model_data_tr = {"dataset": trainig_set, "community": community, "approach": approach}
+            model_data_tr = {"dataset": trainig_set,
+                             "community": community,
+                             "approach": approach,
+                             "evolutionary simulation": "yes"}
             opt_results = trainer.train(problem, par, model_data_tr)
             best_ind = opt_results[1].tolist()
-            min_cost = np.round(problem.hier_of(best_ind, model_data_tr),3)
+            min_cost = np.round(problem.hier_of(best_ind, model_data_tr), 3)
             results_tr = utility.get_results(simulation, trainig_set, min_cost, community, best_ind)
             utility.save_results(simulation, approach, "training", e, results_tr)
+            # after training, reset MGs data, since only the best solution matters for the next test phase
             for i in range(community.n_MGs):
                 community.nodes[i].reset_state()
+            # record best solutions for each execution
             best_inds.append(best_ind)
+            # record training results for each execution
             costs_c_tr.append(results_tr['community']['min_cost'])
             d_costs_c_tr.append(results_tr['community']['min_daily_cost'])
             mo_costs_c_tr.append(results_tr['community']['min_monthly_cost'])
@@ -100,11 +106,15 @@ if simulation == "offline":
             no_pv_costs_mg_tr.append(results_tr['community']['mean_no_pv_cost_per_mg'])
             no_pv_d_costs_mg_tr.append(results_tr['community']['mean_no_pv_daily_cost_per_mg'])
             no_pv_mo_costs_mg_tr.append(results_tr['community']['mean_no_pv_monthly_cost_per_mg'])
-            # test the model
-            model_data_ts = {"dataset": test_set, "community": community, "approach": approach}
+            # test the model using the best solution (indiviual)
+            model_data_ts = {"dataset": test_set,
+                             "community": community,
+                             "approach": approach,
+                             "evolutionary simulation": "no"}
             min_cost = np.round(problem.hier_of(best_ind, model_data_ts),3)
             results = utility.get_results(simulation, test_set, min_cost, community, best_ind)
             utility.save_results(simulation, approach, "test", e, results)
+            # record test results for each execution
             costs_c.append(results['community']['min_cost'])
             d_costs_c.append(results['community']['min_daily_cost'])
             mo_costs_c.append(results['community']['min_monthly_cost'])
@@ -115,10 +125,13 @@ if simulation == "offline":
             no_pv_costs_mg.append(results['community']['mean_no_pv_cost_per_mg'])
             no_pv_d_costs_mg.append(results['community']['mean_no_pv_daily_cost_per_mg'])
             no_pv_mo_costs_mg.append(results['community']['mean_no_pv_monthly_cost_per_mg'])
+        # get means and stds for results and solutions over the executions
         mean_best_ind = [sum(val) / len(best_inds) for val in zip(*best_inds)]
         std_best_ind = None
+        # calculate std only if at least two executions are performed
         if executions > 1:
             std_best_ind = [statistics.stdev(val) for val in zip(*best_inds)]
+        # focus on training results
         results_exs_tr = {
             "mean_best_ind": mean_best_ind,
             "std_best_ind": std_best_ind,
@@ -144,6 +157,7 @@ if simulation == "offline":
             "std_no_pv_monthly_cost_mg": np.std(no_pv_mo_costs_mg_tr)
         }
         utility.save_results_over_exs(simulation, approach, 'training', results_exs_tr)
+        # focus on test results (one individual is considered, i.e. the best one)
         std_best_ind = None
         results_exs = {
             "mean_best_ind": mean_best_ind,
@@ -176,9 +190,12 @@ if simulation == "offline":
     # self-consumption EMS approach (always offline)
     elif approach == "self":
         print("[*CIPAR*]: SELF-CONSUMPTIN (OFFLINE) SIMULATION START")
-        model_data_ts = {"dataset": test_set, "community": community, "approach": approach}
+        model_data_ts = {"dataset": test_set,
+                         "community": community,
+                         "approach": approach,
+                         "evolutionary simulation": "no"}
         self_cost = np.round(problem.self_of(model_data_ts, "test"), 3)
-        # set the best indivisual to None, since there is not optimizatin here
+        # set the best individual to None, since there is not optimizatin here
         best_ind = None
         # set executions to zero, since no more than one execution is needed here
         e = 0
@@ -192,7 +209,7 @@ if simulation == "online":
     daily_min_costs = []
     # set the time window for online training
     tr_window_tsls = tr_window * tsls_per_day
-    # hierarchical EMS approach
+    # simulate following the hierarchical EMS approach
     if approach == "hier":
         best_inds = []
         costs_c = []
@@ -206,6 +223,7 @@ if simulation == "online":
         no_pv_d_costs_mg = []
         no_pv_mo_costs_mg = []
         best_ind_avg = []
+        # simulate for each execution
         for e in range(executions):
             min_costs_tsl = []
             min_d_costs_tsl = []
@@ -221,6 +239,7 @@ if simulation == "online":
             m_no_pv_mo_costs_mg_tsl = []
             new_couples = []
             mg_level_results = {}
+            # prepare data structures for recording MGs data
             for i in range(community.n_MGs):
                 key = f'mg_{i}'
                 value = {
@@ -240,7 +259,7 @@ if simulation == "online":
                 new_couples.append((key, value))
             for key, value in new_couples:
                 mg_level_results[key] = value
-            test_set = None
+            # perform simulation timeslot by timeslot
             for i in range(tsls_per_day):
                 # prepare training and test sets
                 start_tr = dataset_l - tsls_per_day + i - tr_window_tsls
@@ -249,18 +268,24 @@ if simulation == "online":
                 end_ts = dataset_l - tsls_per_day + i + 1
                 trainig_set, test_set = dataset.get_training_test_sets(start_tr, end_tr, start_ts, end_ts)
                 # train the model
-                model_data_tr = {"dataset": trainig_set, "community": community, "approach": approach}
+                model_data_tr = {"dataset": trainig_set,
+                                 "community": community,
+                                 "approach": approach,
+                                 "evolutionary simulation": "yes"}
                 opt_results = trainer.train(problem, par, model_data_tr)
                 best_ind = opt_results[1].tolist()
                 best_inds.append(best_ind)
                 best_of_tr = opt_results[2].tolist()
                 min_cost_tr = np.round(best_of_tr[0])
-                # test the model
-                model_data_ts = {"dataset": test_set, "community": community, "approach": approach}
+                # test the model using the current best solution (invidivual)
+                model_data_ts = {"dataset": test_set,
+                                 "community": community,
+                                 "approach": approach,
+                                 "evolutionary simulation": "no"}
                 if i > 0:
                     for mg in range(community.n_MGs):
                         community.nodes[mg].recover_online_state()
-                # get results for the single timeslot
+                # get and record results for the single timeslot test
                 min_cost_tsl = np.round(problem.hier_of(best_ind, model_data_ts), 3)
                 results_tsl = utility.get_results(simulation, test_set, min_cost_tsl, community, best_ind)
                 min_costs_tsl.append(min_cost_tsl)
@@ -299,9 +324,12 @@ if simulation == "online":
                     mg_level_results[f'mg_{i}']["purch_costs"].append(float(results_tsl[f'mg_{i}']["purch_costs"][0]))
                     mg_level_results[f'mg_{i}']["oper_costs"].append(float(results_tsl[f'mg_{i}']["oper_costs"][0]))
                     mg_level_results[f'mg_{i}']["no_pv_costs"].append(float(results_tsl[f'mg_{i}']["no_pv_costs"][0]))
+                # save MGs data for the next timeslot
                 for mg in range(community.n_MGs):
                     community.nodes[mg].save_online_state()
+            # get the mean best solution over executions
             best_ind_avg = [sum(val) / len(best_inds) for val in zip(*best_inds)]
+            # save results
             results = {
                 "community": {},
                 "best_ind": best_ind_avg
@@ -351,6 +379,7 @@ if simulation == "online":
                 results[f'mg_{i}']["oper_costs"] = mg_level_results[f'mg_{i}']["oper_costs"]
                 results[f'mg_{i}']["no_pv_costs"] = mg_level_results[f'mg_{i}']["no_pv_costs"]
             utility.save_results(simulation, approach, "test", e, results)
+            # record results over executions
             costs_c.append(results['community']['min_cost'])
             d_costs_c.append(results['community']['min_daily_cost'])
             mo_costs_c.append(results['community']['min_monthly_cost'])
@@ -361,6 +390,7 @@ if simulation == "online":
             no_pv_costs_mg.append(results['community']['mean_no_pv_cost_per_mg'])
             no_pv_d_costs_mg.append(results['community']['mean_no_pv_daily_cost_per_mg'])
             no_pv_mo_costs_mg.append(results['community']['mean_no_pv_monthly_cost_per_mg'])
+        # get means and stds for results over executions
         mean_best_ind_exs = [sum(val) / len(best_inds) for val in zip(*best_inds)]
         std_best_ind_exs = [statistics.stdev(val) for val in zip(*best_inds)]
         results_exs = {

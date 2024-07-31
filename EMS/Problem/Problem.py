@@ -32,26 +32,36 @@ class Problem:
         :rtype of: float
         '''
         dataset = data["dataset"]
-        community = data["community"]
+        self.community = data["community"]
+        evolutionary_sim = data["evolutionary simulation"]
         n_mgs = len(self.community.nodes)
         # local self-consumption
         alpha = 1
         mg_SoEs = []
         mg_costs = []
+        # calculate self-consumption costs for each MG in the REC
         for i in range(n_mgs):
             mg = self.community.nodes[i]
             mg_cost = mg.simulate(dataset, alpha)
+            mg_costs.append(mg_cost)
+            # record SoEs to be passed as an input to the inference system
             mg_SoE = round(mg.ESS.SoE, 3)
             mg_SoEs.append(mg_SoE)
-            mg_costs.append(mg_cost)
+        # infer global (hierarchically superior) decisions
         alpha_vector = self.ems.infer(encoded_model, mg_SoEs)
+        # reset the SoEs and other previous MGs data, since only the new global decisions matters from now on
         for i in range(n_mgs):
             self.community.nodes[i].reset_state()
         mg_costs = []
+        # calculate costs for each MG in the REC, with global decisions
         for i in range(n_mgs):
             mg_cost = self.community.nodes[i].simulate(dataset, alpha_vector[i])
             mg_costs.append(mg_cost)
         of = sum(mg_costs)
+        # reset the SoEs and other previous MGs data, if a new evolutionary individual has to be tested
+        if evolutionary_sim == 'yes':
+            for i in range(n_mgs):
+                self.community.nodes[i].reset_state()
         return of
 
     def self_of(self, data, opt = "test"):

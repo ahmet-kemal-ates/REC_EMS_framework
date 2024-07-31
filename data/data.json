@@ -4,7 +4,7 @@
     "Trainer": "GA",
     "Approach": "hier",
     "Parallelization": "no",
-    "Simulation": "online",
+    "Simulation": "offline",
     "Online window": 7,
     "Executions": 1,
     "Seed": 10
@@ -67,106 +67,6 @@
         "SoE_max": 0.95,
         "Q_n": 5
       }
-    },
-
-    "mg2": {
-      "pv_plant": {
-        "pv_price": 6000
-      },
-      "ESS": {
-        "model": "linear",
-        "Q": 5,
-        "P_S_max": 7,
-        "a": 1100,
-        "b": 1.8,
-        "B": 4500,
-        "eta": 0.98,
-        "SoE_0": 0.95,
-        "V_n": 48,
-        "SoE_min": 0.15,
-        "SoE_max": 0.95,
-        "Q_n": 5
-      }
-    },
-
-    "mg3": {
-      "pv_plant": {
-        "pv_price": 6000
-      },
-      "ESS": {
-        "model": "linear",
-        "Q": 5,
-        "P_S_max": 7,
-        "a": 1100,
-        "b": 1.8,
-        "B": 4500,
-        "eta": 0.98,
-        "SoE_0": 0.95,
-        "V_n": 48,
-        "SoE_min": 0.15,
-        "SoE_max": 0.95,
-        "Q_n": 5
-      }
-    },
-
-    "mg4": {
-      "pv_plant": {
-        "pv_price": 6000
-      },
-      "ESS": {
-        "model": "linear",
-        "Q": 5,
-        "P_S_max": 7,
-        "a": 1100,
-        "b": 1.8,
-        "B": 4500,
-        "eta": 0.98,
-        "SoE_0": 0.95,
-        "V_n": 48,
-        "SoE_min": 0.15,
-        "SoE_max": 0.95,
-        "Q_n": 5
-      }
-    },
-
-    "mg5": {
-      "pv_plant": {
-        "pv_price": 6000
-      },
-      "ESS": {
-        "model": "linear",
-        "Q": 5,
-        "P_S_max": 7,
-        "a": 1100,
-        "b": 1.8,
-        "B": 4500,
-        "eta": 0.98,
-        "SoE_0": 0.15,
-        "V_n": 48,
-        "SoE_min": 0.15,
-        "SoE_max": 0.95,
-        "Q_n": 5
-      }
-    },
-
-    "mg6": {
-      "pv_plant": {
-        "pv_price": 6000
-      },
-      "ESS": {
-        "model": "linear",
-        "Q": 5,
-        "P_S_max": 7,
-        "a": 1100,
-        "b": 1.8,
-        "B": 4500,
-        "eta": 0.98,
-        "SoE_0": 0.55,
-        "V_n": 48,
-        "SoE_min": 0.15,
-        "SoE_max": 0.95,
-        "Q_n": 5
-      }
     }
 
   },
@@ -183,12 +83,12 @@
     ],
 
     "meta_params": {
-        "population_size": 100,
+        "population_size": 10,
         "crossover_fraction": 0.8,
         "mutation_probability": 0.8,
         "mutation_attenuation": 0.2,
         "stopping_criteria": "max_gen",
-        "number_generations": 50,
+        "number_generations": 2,
         "max_stall": 50,
         "tolerance": 0.00001,
         "number_elite": 1,
