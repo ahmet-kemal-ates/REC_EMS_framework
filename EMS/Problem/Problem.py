@@ -18,60 +18,68 @@ class Problem:
         elif self.approach == "self":
             formula = self.self_of
         else:
-            raise ValueError("*CIPAR*: Invalid value for 'approach' inserted!")
+            raise ValueError("[*CIPAR*]: Invalid value for 'approach' inserted!")
         return formula
 
-    '''
-    The hierarchical Objective Function.
-    :param encoded_model: The GA individual
-    :type encoded_model: list
-    :param data: REC data
-    :type data: list
-    :return of: Objective Function value
-    :rtype of: float
-    '''
     def hier_of(self, encoded_model, data):
+        '''
+        The hierarchical Objective Function.
+        :param encoded_model: The GA individual
+        :type encoded_model: list
+        :param data: REC data
+        :type data: list
+        :return of: Objective Function value
+        :rtype of: float
+        '''
         dataset = data["dataset"]
-        community = data["community"]
+        self.community = data["community"]
+        evolutionary_sim = data["evolutionary simulation"]
         n_mgs = len(self.community.nodes)
         # local self-consumption
         alpha = 1
         mg_SoEs = []
         mg_costs = []
+        # calculate self-consumption costs for each MG in the REC
         for i in range(n_mgs):
             mg = self.community.nodes[i]
             mg_cost = mg.simulate(dataset, alpha)
-            mg_SoE = mg.ESS.SoE
-            mg_SoEs.append(mg_SoE)
             mg_costs.append(mg_cost)
-        alpha_vector = self.ems.infer(community, encoded_model, mg_SoEs)
+            # record SoEs to be passed as an input to the inference system
+            mg_SoE = round(mg.ESS.SoE, 3)
+            mg_SoEs.append(mg_SoE)
+        # infer global (hierarchically superior) decisions
+        alpha_vector = self.ems.infer(encoded_model, mg_SoEs)
+        # reset the SoEs and other previous MGs data, since only the new global decisions matters from now on
         for i in range(n_mgs):
             self.community.nodes[i].reset_state()
         mg_costs = []
+        # calculate costs for each MG in the REC, with global decisions
         for i in range(n_mgs):
             mg_cost = self.community.nodes[i].simulate(dataset, alpha_vector[i])
             mg_costs.append(mg_cost)
         of = sum(mg_costs)
+        # reset the SoEs and other previous MGs data, if a new evolutionary individual has to be tested
+        if evolutionary_sim == 'yes':
+            for i in range(n_mgs):
+                self.community.nodes[i].reset_state()
         return of
 
-    '''
-    The self-consumption Objective Function.
-    :param data: REC data
-    :type data: list
-    :return of: Objective Function value
-    :rtype of: float
-    '''
     def self_of(self, data, opt = "test"):
+        """
+        The self-consumption objective function (always in offline mode).
+        :param data: REC data
+        :type data: list
+        :return of: objective function value
+        :rtype of: float
+        """
         dataset = data["dataset"]
         n_mgs = len(self.community.nodes)
         alpha = 1
-        mg_SoEs = []
-        mg_costs = []
+        all_mg_costs = []
+        # calculate costs for every mg in the REC
         for i in range(n_mgs):
             mg = self.community.nodes[i]
             mg_cost = mg.simulate(dataset, alpha)
-            mg_SoE = mg.ESS.SoE
-            mg_SoEs.append(mg_SoE)
-            mg_costs.append(mg_cost)
-        of = sum(mg_costs)
+            all_mg_costs.append(mg_cost)
+        of = sum(all_mg_costs)
         return of

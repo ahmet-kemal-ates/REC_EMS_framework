@@ -26,7 +26,7 @@ class Dataset:
         self.training_set = []
         for i in range(len(self.dataset)):
             t_series = self.dataset[i]
-            self.training_set.append(t_series[start_tr : end_tr])
+            self.training_set.append(t_series[start_tr: end_tr])
         self.test_set = []
         for i in range(len(self.dataset)):
             t_series = self.dataset[i]

@@ -4,7 +4,7 @@ from .MG.MG import MG
 
 class Community:
 
-    def __init__(self, is_test):
+    def __init__(self):
         self.CPR = None,
         self.max_BTAU_m = None,
         self.TRAS_e = None,
@@ -18,20 +18,13 @@ class Community:
         self.n_MGs = None,
         self.delta_t = None,
         self.nodes = None,
-        self.is_test = is_test
         self.create()
 
     '''
     Creates the whole REC
     '''
     def create(self):
-        file_path = None
-        if self.is_test == 0:
-            file_path = os.path.abspath('data/data.json')
-        elif self.is_test == 1:
-            file_path = os.path.abspath('./data/data.json')
-        else:
-            raise ValueError('*CIPAR* Wrong is_test param setting!')
+        file_path = os.path.abspath('data/data.json')
         with open(file_path, 'r') as file:
             data = json.load(file)
         self.delta_t = data['simulation']['delta_t']

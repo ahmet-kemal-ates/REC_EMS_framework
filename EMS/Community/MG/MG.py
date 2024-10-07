@@ -65,109 +65,139 @@ class MG:
     :param alpha: The EMS decision.
     :type alpha: float
     '''
-    def simulate(self, dataset, tsl, alpha):
-        p_GL_S = 0
-        p_GL_N = 0
-        # register the initial default SoE value
-        if tsl == 0:
-            self.SoE_values.append(self.ESS.SoE_0)
-        p_G = dataset[0][tsl]
-        p_L = dataset[1][tsl]
-        p_GL = p_G - p_L
-        p_GL = round(p_GL, 2)
-        Q_res = round(self.ESS.Q * (self.ESS.SoE_max - self.ESS.SoE), 2)
-        e_S_res = round(self.ESS.Q * (self.ESS.SoE - self.ESS.SoE_min), 2)
-        # no production
-        if p_GL == 0:
-            logging.debug('No exchange')
+    def simulate(self, dataset, alpha):
+        for tsl in range(len(dataset[0])):
             p_GL_S = 0
             p_GL_N = 0
-            self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
-        # energy excess
-        elif p_GL > 0:
-            if p_GL * self.delta_t <= Q_res and p_GL <= self.ESS.p_S_max:
-                logging.debug('Excess - under Qres - under Pmax')
-                p_GL_S = round(alpha * p_GL, 2) * self.ESS.eta
-                p_GL_N = p_GL - p_GL_S
-                excess = self.ESS.update_SoE_ch(p_GL_S, p_GL, self.delta_t)
-                if excess > 0:
-                    p_GL_S = p_GL_S - excess / self.delta_t
-                    p_GL_N = p_GL - p_GL_S
+            ess_losses = 0
+            # register the initial default SoE value
+            if tsl == 0:
+                self.SoE_values.append(self.ESS.SoE_0)
+            logging.debug(f'[*CIPAR*] MG Class | MG simulation starts...')
+            logging.debug(f'[*CIPAR*] MG Class | SoE_before={self.SoE_values[-1]}')
+            p_G = dataset[0][tsl]
+            p_L = dataset[1][tsl]
+            p_GL = p_G - p_L
+            p_GL = round(p_GL, 2)
+            Q_res = round(self.ESS.Q * (self.ESS.SoE_max - self.ESS.SoE), 2)
+            e_S_res = round(self.ESS.Q * (self.ESS.SoE - self.ESS.SoE_min), 2)
+            # manage the case of equilibrium between generation and consumption
+            if p_GL == 0:
+                logging.debug('[*CIPAR*] MG Class | Equilibrium between generation and load')
+                p_GL_S = 0
+                p_GL_N = 0
                 self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
-            elif p_GL * self.delta_t > Q_res and p_GL <= self.ESS.p_S_max:
-                logging.debug('Excess - over Qres - under Pmax')
-                p_GL_S = round(alpha * Q_res / self.delta_t, 2) * self.ESS.eta
-                p_GL_N = p_GL - p_GL_S
-                excess = self.ESS.update_SoE_ch(p_GL_S, p_GL, self.delta_t)
-                if excess > 0:
-                    p_GL_S = p_GL_S - excess / self.delta_t
+            # manage the case of overproduction
+            elif p_GL > 0:
+                # the ESS has enough space for energy excess and its max power limit is not exceeded
+                if p_GL * self.delta_t <= Q_res and p_GL <= self.ESS.p_S_max:
+                    logging.debug('[*CIPAR*] MG Class | Generation excess - ESS enough space - ESS under Pmax')
+                    p_GL_S = round(alpha * p_GL, 2) * self.ESS.eta
+                    ess_losses = + round(alpha * p_GL, 2) * (1 - self.ESS.eta)
+                    p_GL_N = p_GL - p_GL_S - ess_losses
+                    excess = self.ESS.update_SoE_ch(p_GL_S, p_GL, self.delta_t)
+                    # charge the ESS as far as it is possible and give the rest to the Main Grid
+                    if excess > 0:
+                        p_GL_S = p_GL_S - excess / self.delta_t
+                        p_GL_N = p_GL - p_GL_S
+                    self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
+                # the ESS has not enough space for energy excess and its max power limit is not exceeded
+                elif p_GL * self.delta_t > Q_res and p_GL <= self.ESS.p_S_max:
+                    logging.debug('[*CIPAR*] MG Class | Generation excess - ESS not enough space - ESS under Pmax')
+                    p_GL_S = round(alpha * Q_res / self.delta_t, 2) * self.ESS.eta
                     p_GL_N = p_GL - p_GL_S
-                self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
-            elif ((p_GL * self.delta_t > Q_res and p_GL > self.ESS.p_S_max)
-                    or (p_GL * self.delta_t <= Q_res and p_GL > self.ESS.p_S_max)):
-                logging.debug('Excess - over Qres - over Pmax OR - under Qres - over Pmax')
-                p_GL_S = round(alpha * self.ESS.p_S_max, 2) * self.ESS.eta
-                p_GL_N = p_GL - p_GL_S
-                excess = self.ESS.update_SoE_ch(p_GL_S, p_GL, self.delta_t)
-                if excess > 0:
-                    p_GL_S = p_GL_S - excess / self.delta_t
+                    excess = self.ESS.update_SoE_ch(p_GL_S, p_GL, self.delta_t)
+                    # charge the ESS as far as it is possible and give the rest to the Main Grid
+                    if excess > 0:
+                        p_GL_S = p_GL_S - excess / self.delta_t
+                        p_GL_N = p_GL - p_GL_S
+                    self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
+                # the ESS has not enough space for energy excess and its max power limit is exceeded
+                elif ((p_GL * self.delta_t > Q_res and p_GL > self.ESS.p_S_max)
+                        or (p_GL * self.delta_t <= Q_res and p_GL > self.ESS.p_S_max)):
+                    logging.debug('[*CIPAR*] MG Class | Generation excess - ESS not enough space - ESS over Pmax')
+                    logging.debug('[*CIPAR*] MG Class | Generation excess - ESS enough space - ESS over Pmax')
+                    # check if, at its max power, the ESS has enough remaining capacity
+                    if (alpha * self.ESS.p_S_max * self.delta_t * self.ESS.eta) <= Q_res:
+                        p_GL_S = alpha * self.ESS.p_S_max
+                    else:
+                        p_GL_S = 0
                     p_GL_N = p_GL - p_GL_S
-                self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
-            else:
-                raise ValueError('Case not covered!')
-        # energy lack
-        elif p_GL < 0:
-            if abs(p_GL * self.delta_t) <= e_S_res and abs(p_GL) <= self.ESS.p_S_max:
-                logging.debug('Lack - under e_S_res - under Pmax')
-                p_GL_S = -round(alpha * abs(p_GL), 2) / self.ESS.eta
-                p_GL_N = p_GL - p_GL_S
-                lack = self.ESS.update_SoE_dch(p_GL_S, self.delta_t)
-                if lack != 0:
-                    p_GL_S = p_GL_S + lack / self.delta_t
+                    excess = self.ESS.update_SoE_ch(p_GL_S, p_GL, self.delta_t)
+                    # charge the ESS as far as it is possible and give the rest to the Main Grid
+                    if excess > 0:
+                        p_GL_S = p_GL_S - excess / self.delta_t
+                        p_GL_N = p_GL - p_GL_S
+                    self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
+                else:
+                    raise ValueError('[*CIPAR*] MG Class | Case not covered!')
+            # manage the case of underproduction
+            elif p_GL < 0:
+                # the ESS has enough energy to provide and its max power limit is not exceeded
+                if (alpha * abs(p_GL * self.delta_t)/self.ESS.eta) <= e_S_res and abs(p_GL) <= self.ESS.p_S_max:
+                    logging.debug('[*CIPAR*] MG Class | Generation lack - ESS enough energy - ESS under Pmax')
+                    p_GL_S = -round(alpha * abs(p_GL), 2) / self.ESS.eta
+                    ess_losses =  round(alpha * p_GL, 2) * (1 - self.ESS.eta)
+                    p_GL_N = p_GL - p_GL_S - ess_losses
+                    lack = self.ESS.update_SoE_dch(p_GL_S, self.delta_t)
+                    # discharge the ESS as far as it is possible and take the rest from the Main Grid
+                    if lack != 0:
+                        p_GL_S = p_GL_S + lack / self.delta_t
+                        p_GL_N = p_GL - p_GL_S
+                    self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
+                # the ESS has nout enough energy to provide and its max power limit is not exceeded
+                elif (alpha * abs(p_GL * self.delta_t)/self.ESS.eta) > e_S_res and abs(p_GL) <= self.ESS.p_S_max:
+                    logging.debug('[*CIPAR*] MG Class | Generation lack - ESS not enough energy - ESS under Pmax')
+                    p_GL_S = -round(alpha * e_S_res / self.delta_t, 2) / self.ESS.eta
                     p_GL_N = p_GL - p_GL_S
-                self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
-            elif abs(p_GL * self.delta_t) > e_S_res and abs(p_GL) < self.ESS.p_S_max:
-                logging.debug('Lack - over e_S_res - under Pmax')
-                p_GL_S = -round(alpha * e_S_res / self.delta_t, 2) / self.ESS.eta
-                p_GL_N = p_GL - p_GL_S
-                lack = self.ESS.update_SoE_dch(p_GL_S, self.delta_t)
-                if lack != 0:
-                    p_GL_S = p_GL_S + lack / self.delta_t
+                    lack = self.ESS.update_SoE_dch(p_GL_S, self.delta_t)
+                    # discharge the ESS as far as it is possible and take the rest from the Main Grid
+                    if lack != 0:
+                        p_GL_S = p_GL_S + lack / self.delta_t
+                        p_GL_N = p_GL - p_GL_S
+                    self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
+                # the ESS has not enough energy to provide and its max power limit is exceeded
+                elif (alpha * abs(p_GL * self.delta_t)/self.ESS.eta) > e_S_res and abs(p_GL) > self.ESS.p_S_max:
+                    logging.debug('[*CIPAR*] MG Class | Generation lack - ESS not enough energy - ESS over Pmax')
+                    # check if, at the max power, the ESS has enough remaining energy
+                    if (alpha * self.ESS.p_S_max * self.delta_t/self.ESS.eta) <= e_S_res:
+                        p_GL_S = alpha * self.ESS.p_S_max
+                    else:
+                        p_GL_S = 0
                     p_GL_N = p_GL - p_GL_S
-                self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
-            elif abs(p_GL * self.delta_t) > e_S_res and abs(p_GL) > self.ESS.p_S_max:
-                logging.debug('Lack - over e_S_res - over Pmax')
-                p_GL_S = -round(alpha * self.ESS.p_S_max, 2) / self.ESS.eta
-                p_GL_N = p_GL - p_GL_S
-                lack = self.ESS.update_SoE_dch(p_GL_S, self.delta_t)
-                if lack != 0:
-                    p_GL_S = p_GL_S + lack / self.delta_t
+                    lack = self.ESS.update_SoE_dch(p_GL_S, self.delta_t)
+                    # discharge the ESS as far as it is possible and take the rest from the Main Grid
+                    if lack != 0:
+                        p_GL_S = p_GL_S + lack / self.delta_t
+                        p_GL_N = p_GL - p_GL_S
+                    self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
+                # the ESS has enough energy to provide and its max power limit is exceeded
+                elif (alpha * abs(p_GL * self.delta_t)/self.ESS.eta) <= e_S_res and abs(p_GL) > self.ESS.p_S_max:
+                    logging.debug('[*CIPAR*] MG Class | Generation lack - ESS enough energy - ESS over Pmax')
+                    p_GL_S = -round(alpha * self.ESS.p_S_max, 2) / self.ESS.eta
                     p_GL_N = p_GL - p_GL_S
-                self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
-            elif abs(p_GL * self.delta_t) <= e_S_res and abs(p_GL) > self.ESS.p_S_max:
-                logging.debug('Lack - under e_S_res - over Pmax')
-                p_GL_S = -round(alpha * self.ESS.p_S_max, 2) / self.ESS.eta
-                p_GL_N = p_GL - p_GL_S
-                lack = self.ESS.update_SoE_dch(p_GL_S, self.delta_t)
-                if lack != 0:
-                    p_GL_S = p_GL_S + lack / self.delta_t
-                    p_GL_N = p_GL - p_GL_S
-                self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
-            else:
-                raise ValueError("Case not covered!")
-        self.check_SoE()
-        self.check_e_bal(p_GL, p_GL_N, p_GL_S)
-        cost, revenue, inv_cost, C_b_k, purch_cost, no_green_cost = self.get_cost(p_G, p_GL_S, p_L, p_GL_N)
-        self.cost_values.append(cost)
-        self.revenues.append(revenue)
-        self.inv_costs.append(inv_cost)
-        self.C_b_ks.append(C_b_k)
-        self.purch_costs.append(purch_cost)
-        oper_cost = inv_cost + C_b_k
-        self.oper_costs.append(oper_cost)
-        self.no_pv_costs.append(no_green_cost)
-        total_cost = sum(self.cost_values)
-        return float(total_cost)
+                    lack = self.ESS.update_SoE_dch(p_GL_S, self.delta_t)
+                    # discharge the ESS as far as it is possible and take the rest from the Main Grid
+                    if lack != 0:
+                        p_GL_S = p_GL_S + lack / self.delta_t
+                        p_GL_N = p_GL - p_GL_S
+                    self.register(p_L, p_GL, p_GL_S, p_GL_N, alpha)
+                else:
+                    raise ValueError("[*CIPAR*] MG Class | Case not covered!")
+            logging.debug(f'[*CIPAR*] MG Class | p_G={p_G}; p_L={p_L}; p_GL={p_GL}; p_GL_S={round(p_GL_S, 2)}; p_GL_N={round(p_GL_N, 2)}  all in [kW]')
+            logging.debug(f'[*CIPAR*] MG Class | SoE_after={round(self.SoE_values[-1], 2)}')
+            self.check_SoE()
+            self.check_e_bal(p_GL, p_GL_N, p_GL_S, ess_losses)
+            cost, revenue, inv_cost, C_b_k, purch_cost, no_green_cost = self.get_cost(p_G, p_GL_S, p_L, p_GL_N)
+            self.cost_values.append(cost)
+            self.revenues.append(revenue)
+            self.inv_costs.append(inv_cost)
+            self.C_b_ks.append(C_b_k)
+            self.purch_costs.append(purch_cost)
+            oper_cost = inv_cost + C_b_k
+            self.oper_costs.append(oper_cost)
+            self.no_pv_costs.append(no_green_cost)
+        return float(sum(self.cost_values))
 
     '''
     Registers Microgrid power flows and EMS decisions.
@@ -195,15 +225,15 @@ class MG:
     '''
     def check_SoE(self):
         if round(self.ESS.SoE, 2) > self.ESS.SoE_max or round(self.ESS.SoE, 2) < self.ESS.SoE_min:
-            raise ValueError('*CIPAR*: SoE out of bounds!')
+            raise ValueError('[*CIPAR*] SoE out of bounds!')
 
     '''
     Checks energy balance feasibility.
     '''
-    def check_e_bal(self, p_GL, p_GL_N, p_GL_S):
-        bal = p_GL - p_GL_N - p_GL_S
+    def check_e_bal(self, p_GL, p_GL_N, p_GL_S, ess_losses):
+        bal = p_GL - p_GL_N - p_GL_S - ess_losses
         if round(bal, 2) != 0:
-            raise ValueError('*CIPAR*: Non-zero energy balance!')
+            raise ValueError('[*CIPAR*] Non-zero energy balance!')
 
     '''
     Calculates Microgrid cost.
@@ -221,18 +251,25 @@ class MG:
     def get_cost(self, p_G, p_GL_S, p_L, p_GL_N):
         MW_2_kW = 0.001
         E_prod = self.delta_t * (p_G)
+        logging.debug(f'[*CIPAR*] MG Class | Local energy production={round(E_prod, 2)} [kWh]')
         E_draw = 0
         if p_GL_S > 0:
             E_draw = self.delta_t * (p_L + p_GL_S) 
         if p_GL_S <= 0:
-            E_draw = self.delta_t * (p_L)  
+            E_draw = self.delta_t * (p_L)
+        logging.debug(f'[*CIPAR*] MG Class | Drawn energy={round(E_draw, 2)} [kWh]')
         E_sha = min(E_prod, E_draw)  # REC shared energy
+        logging.debug(f'[*CIPAR*] MG Class | Shared energy={round(E_sha, 2)} [kWh]')
         p_sold = 0
-        if p_GL_N > 0:
+        if p_GL_N >= 0:
             p_sold = p_GL_N
         p_purch = 0
         if p_GL_N < 0:
             p_purch = abs(p_GL_N)
+        logging.debug(f'[*CIPAR*] MG Class | Sold power ={round(p_sold, 2)} [kW]')
+        logging.debug(f'[*CIPAR*] MG Class | Purchased power ={round(p_purch, 2)} [kW]')
+        logging.debug(f'[*CIPAR*] MG Class | MG simulation ends.')
+        logging.debug('')
         I_ret = self.tariffs["PR_3"] * MW_2_kW * self.delta_t * p_sold
         CU_af_m = (self.tariffs["TRAS_e"] + self.tariffs["max_BTAU_m"]) * MW_2_kW
         I_rest = CU_af_m * E_sha
