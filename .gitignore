@@ -120,3 +120,10 @@ share/
 # mypy
 .mypy_cache/
 
+.idea
+.DS_Store
+.vscode\
+.authentication.js
+.node_modules
+.notes/
+**/**-todo.md
