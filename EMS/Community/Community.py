@@ -4,7 +4,7 @@ from .MG.MG import MG
 
 class Community:
 
-    def __init__(self):
+    def __init__(self,  nMGs=None):
         self.CPR = None,
         self.max_BTAU_m = None,
         self.TRAS_e = None,
@@ -15,7 +15,7 @@ class Community:
         self.VAT = None,
         self.u_pv = None,
         self.bill_fixed_costs = None,
-        self.n_MGs = None,
+        self.n_MGs = nMGs
         self.delta_t = None,
         self.nodes = None,
         self.create()
@@ -38,10 +38,12 @@ class Community:
         self.VAT = data['economic_params']['VAT']
         self.u_pv = data['economic_params']['u_pv']
         self.bill_fixed_costs = data['economic_params']['bill_fixed_costs']
-        self.n_MGs = len(data['architecture'])
+        # self.n_MGs = len(data['architecture'])
+        print(self.n_MGs)
+        print(type(self.n_MGs))
         mgs = []
         simulation_data = data['simulation']
-        for i in range(self.n_MGs):
+        for i in range(int(self.n_MGs)):
             mg_name = 'mg'+str(i)
             mg_data = data['architecture'][mg_name]
             mg = MG(data['economic_params'], simulation_data, mg_data)

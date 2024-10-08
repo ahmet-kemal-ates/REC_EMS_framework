@@ -4,10 +4,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-class Utility():
+class Utility:
 
-    def __init__(self):
-        pass
+    def __init__(self, simulation_type, approach_type, result_folder, dynamic_folder):
+        self.static_path = result_folder
+        self.simulation = simulation_type
+        self.approach = approach_type
+        self.dir_path = dynamic_folder # Dynamic path for saving result of each test
 
     """
     Returns results per day, month and more.
@@ -22,6 +25,7 @@ class Utility():
     :param best_ind: The best individual.
     :param best_ind: list
     """
+
     def get_results(self, simulation, dataset, min_cost, community, best_ind):
         days_per_month = 31
         min_to_h = 1 / 60
@@ -32,6 +36,7 @@ class Utility():
             days = int(len(dataset[0]) / tsls_per_day)
         elif simulation == 'online':
             days = 1
+
         # create the initial data structure
         results = {
             "community": {},
@@ -45,15 +50,15 @@ class Utility():
         for key, value in new_couples:
             results[key] = value
         # get results at community level
-        min_cost_c = min_cost   # min total cost
-        min_d_cost_c = np.round(min_cost_c / days, 3) # min daily cost
-        min_mo_cost_c = np.round(min_d_cost_c * days_per_month, 3) # min monthly cost
+        min_cost_c = min_cost  # min total cost
+        min_d_cost_c = np.round(min_cost_c / days, 3)  # min daily cost
+        min_mo_cost_c = np.round(min_d_cost_c * days_per_month, 3)  # min monthly cost
         # calculate costs at mg level and also no pv costs at community level
-        min_costs_mg = []       # min total costs per MG
-        min_d_costs_mg = []     # min daily costs per MG
-        min_mo_costs_mg = []    # min monthly costs per MG
-        no_pv_costs_mg = []     # no PV total costs per MG
-        no_pv_d_costs_mg = []   # no PV daily costs per MG
+        min_costs_mg = []  # min total costs per MG
+        min_d_costs_mg = []  # min daily costs per MG
+        min_mo_costs_mg = []  # min monthly costs per MG
+        no_pv_costs_mg = []  # no PV total costs per MG
+        no_pv_d_costs_mg = []  # no PV daily costs per MG
         no_pv_mo_costs_mg = []  # no PV monthly costs per MG
         for mg in range(community.n_MGs):
             node = community.nodes[mg]
@@ -122,11 +127,12 @@ class Utility():
     :param results_exs: Results or all excutions.
     :type results_exs: list
     """
+
     def save_results_over_exs(self, simulation, approach, phase, results_exs):
-        path = f'results/{simulation}/{approach}/{phase}/results_exs'
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/{phase}/results_exs'
         if not os.path.exists(path):
             os.makedirs(path)
-        path = f'results/{simulation}/{approach}/{phase}/results_exs/results.json'
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/{phase}/results_exs/results.json'
         with open(path, "w") as json_file:
             json.dump(results_exs, json_file, indent=2)
 
@@ -143,11 +149,15 @@ class Utility():
     :param results: Results.
     :type results: list
     """
+
     def save_results(self, simulation, approach, phase, e, results):
-        path = f'results/{simulation}/{approach}/{phase}/results_exec_{e}'
+        print(self.dir_path)
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/{phase}/results_exec_{e}'
+        print(path)
         if not os.path.exists(path):
             os.makedirs(path)
-        path = f'results/{simulation}/{approach}/{phase}/results_exec_{e}/results.json'
+            print(f'Created directory: {path}')
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/{phase}/results_exec_{e}/results.json'
         with open(path, "w") as json_file:
             json.dump(results, json_file, indent=2)
 
@@ -161,12 +171,13 @@ class Utility():
     :type ems: The EMS object
     :param ems: object
     """
+
     def save_and_plot_FIS(self, simulation, approach, ind, ems):
         ems.decode(ind)
-        path = f'results/{simulation}/{approach}/fis'
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/fis'
         if not os.path.exists(path):
             os.makedirs(path)
-        path = f'results/{simulation}/{approach}/fis/fis.json'
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/fis/fis.json'
         with open(path, "w") as json_file:
             json.dump(ems.fis_data, json_file, indent=2)
         abs_MF_inp = [
@@ -235,7 +246,7 @@ class Utility():
         plt.legend()
         plt.draw()
         file_name = 'input_term_set.png'
-        path = f'results/{simulation}/{approach}/fis/figures'
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/fis/figures'
         if not os.path.exists(path):
             os.makedirs(path)
         plt.savefig(os.path.join(path, file_name), format='png')
@@ -267,7 +278,7 @@ class Utility():
         plt.legend()
         plt.draw()
         file_name = 'output_term_set.png'
-        path = f'results/{simulation}/{approach}/fis/figures'
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/fis/figures'
         if not os.path.exists(path):
             os.makedirs(path)
         plt.savefig(os.path.join(path, file_name), format='png')
@@ -286,26 +297,33 @@ class Utility():
     :return: -
     :rtype: -
     """
+
     def plot_mgs_data(self, community, simulation, approach, phase):
         for i in range(community.n_MGs):
             self.plot_prototype(community.nodes[i].SoE_values,
-                           f'SoE MG {i}', 'SoE [-]', f'soe_mg_{i}', simulation, approach, phase, i)
+                                f'SoE MG {i}', 'SoE [-]', f'soe_mg_{i}', simulation, approach, phase, i)
             self.plot_prototype(community.nodes[i].alpha_values,
-                           f'Optimal decisons MG {i}', 'alpha [-]', f'opt_decs_mg_{i}', simulation, approach, phase, i)
+                                f'Optimal decisons MG {i}', 'alpha [-]', f'opt_decs_mg_{i}', simulation, approach,
+                                phase, i)
             self.plot_prototype(community.nodes[i].cost_values,
-                           f'Costs MG {i}', 'Costs [€]', f'costs_mg_{i}', simulation, approach, phase, i)
+                                f'Costs MG {i}', 'Costs [€]', f'costs_mg_{i}', simulation, approach, phase, i)
             self.plot_prototype(community.nodes[i].revenues,
-                           f'Revenues MG {i}', 'Rev. [€]', f'revs_mg_{i}', simulation, approach, phase, i)
+                                f'Revenues MG {i}', 'Rev. [€]', f'revs_mg_{i}', simulation, approach, phase, i)
             self.plot_prototype(community.nodes[i].inv_costs,
-                           f'PV operatinal costs MG {i}', 'PV cost [€]', f'pv_costs_mg_{i}', simulation, approach, phase, i)
+                                f'PV operatinal costs MG {i}', 'PV cost [€]', f'pv_costs_mg_{i}', simulation, approach,
+                                phase, i)
             self.plot_prototype(community.nodes[i].C_b_ks,
-                           f'ESS operational costs MG {i}', 'ESS cost [€]', f'ess_costs_mg_{i}', simulation, approach, phase, i)
+                                f'ESS operational costs MG {i}', 'ESS cost [€]', f'ess_costs_mg_{i}', simulation,
+                                approach, phase, i)
             self.plot_prototype(community.nodes[i].purch_costs,
-                           f'Energy purchasing costs MG {i}', 'Purch. cost [€]', f'purch_costs_mg_{i}', simulation, approach, phase, i)
+                                f'Energy purchasing costs MG {i}', 'Purch. cost [€]', f'purch_costs_mg_{i}', simulation,
+                                approach, phase, i)
             self.plot_prototype(community.nodes[i].oper_costs,
-                           f'Overall operational costs MG {i}', 'Oper. cost [€]', f'oper_osts_mg_{i}', simulation, approach, phase, i)
+                                f'Overall operational costs MG {i}', 'Oper. cost [€]', f'oper_osts_mg_{i}', simulation,
+                                approach, phase, i)
             self.plot_prototype(community.nodes[i].no_pv_costs,
-                           f'No REC costs MG {i}', 'No REC cost [€]', f'no_rec_costs_mg_{i}', simulation, approach, phase, i)
+                                f'No REC costs MG {i}', 'No REC cost [€]', f'no_rec_costs_mg_{i}', simulation, approach,
+                                phase, i)
 
     """
     Plots a single Membership Function.
@@ -326,6 +344,7 @@ class Utility():
     :param i: The Microgrid id
     :type i: int
     """
+
     def plot_prototype(self, data, title, y_label, file_name, simulation, approach, phase, i):
         plt.plot(data, color='blue')
         plt.title(f'{title}')
@@ -334,7 +353,7 @@ class Utility():
         plt.legend()
         plt.draw()
         file_name = f'{file_name}.png'
-        path = f'results/{simulation}/{approach}/{phase}/figures/MG_{i}'
+        path = f'{self.static_path}/{self.simulation}/{self.approach}/{self.dir_path}/{phase}/figures/MG_{i}'
         if not os.path.exists(path):
             os.makedirs(path)
         plt.savefig(os.path.join(path, file_name), format='png')
@@ -349,6 +368,7 @@ class Utility():
     :param color: The plot color
     :type color: string
     """
+
     def plot_mf(self, points, label, color):
         y = []
         if len(points) == 3:
@@ -356,11 +376,3 @@ class Utility():
         elif len(points) == 4:
             y = [0, 1, 1, 0]
         plt.plot(points, y, label=f'{label}', color=f'{color}')
-
-
-
-
-
-
-
-
