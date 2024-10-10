@@ -72,6 +72,9 @@ problem = Problem(approach, community, ems)
 min_costs_per_ex = []
 min_daily_costs_per_ex = []
 min_monthly_costs_per_ex = []
+
+
+
 # offline simulation
 if simulation == "offline":
     # consider 364 days as training set and the last day of the year as test set

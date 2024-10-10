@@ -11,36 +11,23 @@ class MG:
         min_2_h = 0.0166
         self.delta_t = simulation_data["delta_t"] * min_2_h
         self.PV = PV(mg_data["pv_plant"]["pv_price"])
+        attrs = [mg_data["ESS"]["model"],
+                mg_data["ESS"]["Q"],
+                mg_data["ESS"]["P_S_max"],
+                mg_data["ESS"]["a"],
+                mg_data["ESS"]["b"],
+                mg_data["ESS"]["B"],
+                mg_data["ESS"]["eta"],
+                mg_data["ESS"]["SoE_0"],
+                mg_data["ESS"]["V_n"],
+                mg_data["ESS"]["SoE_min"],
+                mg_data["ESS"]["SoE_max"],
+                mg_data["ESS"]["Q_n"]]
+
         if mg_data["ESS"]["model"] == "linear":
-            self.ESS = ESS_linear(
-                mg_data["ESS"]["model"],
-                mg_data["ESS"]["Q"],
-                mg_data["ESS"]["P_S_max"],
-                mg_data["ESS"]["a"],
-                mg_data["ESS"]["b"],
-                mg_data["ESS"]["B"],
-                mg_data["ESS"]["eta"],
-                mg_data["ESS"]["SoE_0"],
-                mg_data["ESS"]["V_n"],
-                mg_data["ESS"]["SoE_min"],
-                mg_data["ESS"]["SoE_max"],
-                mg_data["ESS"]["Q_n"]
-            )
+            self.ESS = ESS_linear(*attrs)
         if mg_data["ESS"]["model"] == "empirical":
-            self.ESS = ESS_empirical(
-                mg_data["ESS"]["model"],
-                mg_data["ESS"]["Q"],
-                mg_data["ESS"]["P_S_max"],
-                mg_data["ESS"]["a"],
-                mg_data["ESS"]["b"],
-                mg_data["ESS"]["B"],
-                mg_data["ESS"]["eta"],
-                mg_data["ESS"]["SoE_0"],
-                mg_data["ESS"]["V_n"],
-                mg_data["ESS"]["SoE_min"],
-                mg_data["ESS"]["SoE_max"],
-                mg_data["ESS"]["Q_n"]
-            )
+            self.ESS = ESS_empirical(*attrs)
         self.power_flows = {
             "p_L": [],
             "p_GL": [],
