@@ -7,27 +7,53 @@ from EMS.Problem.Problem import Problem
 from Utility.Utility import Utility
 import numpy as np
 import statistics
+import argparse
+
+# ======================================================================================
+parser = argparse.ArgumentParser(description='REC_EMS')
+parser.add_argument('--num_MGs', type=int, default=1, help='Number of Microgrids')
+parser.add_argument('--save_dir', type=str, default='results_', help='Directory to save results')
+parser.add_argument('--dynamic_dir', type=str, default='Dynamic_results', help='Directory to save dynamic results')
+
+parser.add_argument('--approach', type=str, default='hier', help="hier or self")
+parser.add_argument('--simulation', type=str, default='offline', help="offline or online")
+parser.add_argument('--execution', type=int, default=1, help="# execution")
+parser.add_argument('--parallelization', type=str, default='no', help="yes or no")
+args = parser.parse_args()
+# ======================================================================================
+
 
 # load settings and creates needed objects
 with open("data/data.json") as file:
     global_data = json.load(file)
 ems_choice = global_data["global"]["EMS"]
 trainer_choice = global_data["global"]["Trainer"]
-approach = global_data["global"]["Approach"]
-par = global_data["global"]["Parallelization"]
-simulation = global_data["global"]["Simulation"]
+# approach = global_data["global"]["Approach"]
+# par = global_data["global"]["Parallelization"]
+# simulation = global_data["global"]["Simulation"]
 tr_window = global_data["global"]["Online window"]
-executions = global_data["global"]["Executions"]
+# executions = global_data["global"]["Executions"]
 seed = global_data["global"]["Seed"]
+
+approach = args.approach
+par = args.parallelization
+simulation = args.simulation
+executions = args.execution
 if seed != "none":
     np.random.seed(seed)
 if par == "yes":
     par = True
 else:
     par = False
-community = Community()
+print(type(args.num_MGs))
+# ========================= number MGs has been added ===============
+community = Community(nMGs=args.num_MGs)
+print(f'Number of MGs: {community.n_MGs}, argument: {args.num_MGs}')
+# ===================================================================
 dataset = Dataset()
-utility = Utility()  # for saving and plotting data
+# ========================================================================================
+utility = Utility(simulation, approach, args.save_dir, args.dynamic_dir)  # for saving and plotting data
+# ========================================================================================
 ems = None
 if ems_choice == "FIS":
     from EMS.EMS_FIS import EMS_FIS
@@ -46,6 +72,9 @@ problem = Problem(approach, community, ems)
 min_costs_per_ex = []
 min_daily_costs_per_ex = []
 min_monthly_costs_per_ex = []
+
+
+
 # offline simulation
 if simulation == "offline":
     # consider 364 days as training set and the last day of the year as test set
@@ -112,8 +141,10 @@ if simulation == "offline":
                              "approach": approach,
                              "evolutionary simulation": "no"}
             min_cost = np.round(problem.hier_of(best_ind, model_data_ts),3)
+            #===============================================================================
             results = utility.get_results(simulation, test_set, min_cost, community, best_ind)
             utility.save_results(simulation, approach, "test", e, results)
+            # ===============================================================================
             # record test results for each execution
             costs_c.append(results['community']['min_cost'])
             d_costs_c.append(results['community']['min_daily_cost'])
