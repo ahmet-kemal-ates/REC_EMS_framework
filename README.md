@@ -4,6 +4,6 @@
 
 **Status:** In development.
 
-**Notes:**
+**Requirements:** Python 3.12. Libraries -> requirements.txt
 
                  
