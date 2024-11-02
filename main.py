@@ -1,5 +1,4 @@
 import json
-
 from Benchmark.ScipySolver import ScipySolver
 from EMS.Community.Community import Community
 from Trainer.Dataset.Dataset import Dataset
@@ -14,11 +13,10 @@ parser = argparse.ArgumentParser(description='REC_EMS')
 parser.add_argument('--num_MGs', type=int, default=1, help='Number of Microgrids')
 parser.add_argument('--save_dir', type=str, default='results_', help='Directory to save results')
 parser.add_argument('--dynamic_dir', type=str, default='Dynamic_results', help='Directory to save dynamic results')
-
 parser.add_argument('--approach', type=str, default='hier', help="hier or self")
 parser.add_argument('--simulation', type=str, default='offline', help="offline or online")
 parser.add_argument('--execution', type=int, default=1, help="# execution")
-parser.add_argument('--parallelization', type=str, default='no', help="yes or no")
+parser.add_argument('--parallelization', type=str, default='yes', help="yes or no")
 args = parser.parse_args()
 # ======================================================================================
 
