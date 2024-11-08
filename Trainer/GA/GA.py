@@ -224,7 +224,7 @@ class GA(Trainer):
             '''
             curried_function = partial(of, data)
             num_cores = multiprocessing.cpu_count()
-            outcomes = Parallel(n_jobs=min(multiprocessing.cpu_count(), 63))(delayed(of)(pop_element, data) for pop_element in pop_copy)
+            outcomes = Parallel(n_jobs=min(multiprocessing.cpu_count(), 61))(delayed(of)(pop_element, data) for pop_element in pop_copy)
             of_values.extend(outcomes)
         # without parallelization
         elif par == False:

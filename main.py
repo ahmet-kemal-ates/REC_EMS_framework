@@ -14,7 +14,7 @@ parser.add_argument('--num_MGs', type=int, default=1, help='Number of Microgrids
 parser.add_argument('--save_dir', type=str, default='results_', help='Directory to save results')
 parser.add_argument('--dynamic_dir', type=str, default='Dynamic_results', help='Directory to save dynamic results')
 parser.add_argument('--approach', type=str, default='hier', help="hier or self")
-parser.add_argument('--simulation', type=str, default='offline', help="offline or online")
+parser.add_argument('--simulation', type=str, default='online', help="offline or online")
 parser.add_argument('--execution', type=int, default=1, help="# execution")
 parser.add_argument('--parallelization', type=str, default='yes', help="yes or no")
 args = parser.parse_args()
@@ -76,6 +76,8 @@ min_monthly_costs_per_ex = []
 # offline simulation
 if simulation == "offline":
     # consider 364 days as training set and the last day of the year as test set
+    # start_tr = 0
+    # end_tr = dataset_l - tsls_per_day
     start_tr = 0
     end_tr = dataset_l - tsls_per_day
     start_ts = dataset_l - tsls_per_day
@@ -232,6 +234,8 @@ if simulation == "offline":
         utility.save_results(simulation, approach, "test", e, results)
         utility.plot_mgs_data(community, simulation, approach, 'test')
         print(f"[*CIPAR*]: SELF-CONSUMPTION (OFFLINE) SIMULATION END")
+
+
 # online simulation
 if simulation == "online":
     print("[*CIPAR*]: ONLINE SIMULATION START")
@@ -268,7 +272,7 @@ if simulation == "online":
             m_no_pv_mo_costs_mg_tsl = []
             new_couples = []
             mg_level_results = {}
-            # prepare data structures for recording MGs data
+            # prepare data structures for MGs data recording
             for i in range(community.n_MGs):
                 key = f'mg_{i}'
                 value = {
@@ -314,7 +318,6 @@ if simulation == "online":
                 if i > 0:
                     for mg in range(community.n_MGs):
                         community.nodes[mg].recover_online_state()
-                # get and record results for the single timeslot test
                 min_cost_tsl = np.round(problem.hier_of(best_ind, model_data_ts), 3)
                 results_tsl = utility.get_results(simulation, test_set, min_cost_tsl, community, best_ind)
                 min_costs_tsl.append(min_cost_tsl)
@@ -453,6 +456,8 @@ if simulation == "online":
     elif approach == "self":
         raise ValueError('[*CIPAR*] Use offline simulation for self-consumption approach')
     print(f"[*CIPAR*]: ONLINE SIMULATION END")
+
+
 # offline benchmark simulation
 if simulation == 'offline_benchmark':
     print("[*CIPAR*]: BENCHMARK (OFFLINE) SIMULATION START")
