@@ -259,9 +259,10 @@ class EMS_FIS(EMS):
             simulator.output['alpha'] = 0.5
             try:
                 simulator.compute()
+                alpha_vector[i] = round(simulator.output['alpha'], 2)
             except:
-                print('[*CIPAR *]: FIS no firing rule!')
-            alpha_vector[i] = round(simulator.output['alpha'], 2)
+                print(f'[*CIPAR*] No firing rule!')
+                alpha_vector[i] = 0.5
         return alpha_vector
 
 
