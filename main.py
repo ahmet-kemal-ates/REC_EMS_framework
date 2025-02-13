@@ -17,13 +17,19 @@ parser.add_argument('--approach', type=str, default='hier', help="hier or self")
 parser.add_argument('--simulation', type=str, default='online', help="offline or online")
 parser.add_argument('--execution', type=int, default=1, help="# execution")
 parser.add_argument('--parallelization', type=str, default='yes', help="yes or no")
+parser.add_argument('--data_file', type=str, default='data/data.json', help="insert the configuration file")
 args = parser.parse_args()
 # ======================================================================================
 
 
 # load settings and creates needed objects
-with open("data/data.json") as file:
+# with open("data/data.json") as file:
+#     global_data = json.load(file)
+
+with open(args.data_file):
     global_data = json.load(file)
+
+
 ems_choice = global_data["global"]["EMS"]
 trainer_choice = global_data["global"]["Trainer"]
 # approach = global_data["global"]["Approach"]
