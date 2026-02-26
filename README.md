@@ -89,13 +89,20 @@ Output folders:
 
 ## ENNC-lite Usage (Detailed)
 
-### 1. Build ENNC-lite LUT model (from ENNC repo data)
+You can run ENNC-lite immediately after clone using the included model files:
+- `data/ennc_lite_model.json`
+- `data/ennc_lite_model_online.json`
+
+### 1. (Optional) Rebuild ENNC-lite LUT model from MAT data
+
+Place your ENNC train RW `.mat` files under:
+- `data/ennc_train_rw/` (example: `data/ennc_train_rw/trainRW1.mat`)
 
 Example:
 
 ```bash
-python "<path-to-ENNC-repo>\ENNC\Ststem Identification\build_ennc_lite_from_data.py" ^
-  --train_glob "<path-to-ENNC-repo>\ENNC\Ststem Identification\Models\trainRW*.mat" ^
+python .\scripts\build_ennc_lite_from_data.py ^
+  --train_glob "data\ennc_train_rw\trainRW*.mat" ^
   --out_json "data\ennc_lite_model.json" ^
   --soc_points 41 ^
   --i_points 61 ^
@@ -150,6 +157,7 @@ python .\main.py --num_MGs 2 --data_file .\data\data_ennc_lite_online_tuned.json
 ## Benchmark Helpers
 
 Scripts:
+- `scripts/build_ennc_lite_from_data.py`
 - `scripts/seed_sweep_compare.py`
 - `scripts/benchmark_matrix.py`
 - `scripts/benchmark_report.py`
