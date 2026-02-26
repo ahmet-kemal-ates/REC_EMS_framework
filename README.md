@@ -1,176 +1,155 @@
-# REC EMS Framework + ENNC-lite Integration
+# REC EMS + ENNC-lite
 
-## Quick Start (IDE Setup)
+This branch integrates `ennc_lite` as an ESS model in the REC HEMS framework and includes ready-to-use benchmark/report tooling.
 
-### 1. Clone and open branch
+## Framework Overview
+This project simulates and optimizes energy flows in a Renewable Energy Community (REC).
 
-```bash
-git clone https://github.com/ahmet-kemal-ates/copy_REC_EMS_framework.git
-cd copy_REC_EMS_framework
-git checkout ennc-lite-integration
-```
+At a high level:
+- A **Community** is the full REC.
+- Each **MG** (microgrid) is a REC participant node (prosumer/consumer with local generation/load and storage).
+- Each MG contains:
+  - `PV` (local generation),
+  - `ESS` (battery storage),
+  - local power/load time series from dataset.
+- The EMS layer decides how much each MG should charge/discharge storage over time in order to minimize REC-level costs.
 
-Open this folder in your IDE (VS Code / PyCharm).
+The optimization loop is:
+1. Read config + dataset.
+2. Build community (`N` MGs).
+3. Run optimization according to selected mode (`hier` / `self`, `offline` / `online`).
+4. Save per-run metrics, trajectories, and plots.
 
-### 2. Create and activate virtual environment
+## Core Concepts
+### Community
+- The REC object containing all MGs.
+- Holds shared economic parameters and simulation timestep.
 
-Windows PowerShell:
+### MG (Microgrid)
+- A node in the REC.
+- Simulates local energy balance and costs over each timeslot.
+- Stores trajectories such as `SoE`, `alpha`, `costs`, `revenues`, `p_GL*`.
 
+### ESS models
+- `linear`: baseline battery behavior from the original framework.
+- `ennc_lite`: data-driven LUT-based model inspired by ENNC identification.
+- Model is selected per MG via config JSON (`architecture.mgX.ESS.model`).
+
+### EMS approaches
+- `hier` (hierarchical):
+  - Local self-consumption is evaluated first.
+  - A REC-level controller can override local decisions for global cost minimization.
+  - Uses FIS + GA optimization path.
+- `self`:
+  - Pure local self-consumption baseline (no REC-level hierarchical override).
+  - Primarily a reference strategy.
+
+### Simulation modes
+- `offline`:
+  - Train on a historical window, then evaluate on final-day test window.
+  - Use `--offline_train_days` to control training window length.
+- `online`:
+  - Rolling timeslot optimization (train-and-decide repeatedly).
+  - Uses `Online window` from config to define rolling history length.
+
+### Parallelization
+- `--parallelization yes|no` toggles parallel objective evaluation inside GA.
+- `yes` can reduce runtime but depends on machine resources and case size.
+
+## Usage Logic (When To Use What)
+- Use `hier + offline` to benchmark economic potential and compare ESS models in controlled conditions.
+- Use `hier + online` to evaluate practical rolling operation behavior and runtime tradeoffs.
+- Use `self + offline` as a baseline reference against hierarchical gains.
+- Use `linear` as baseline and `ennc_lite` as experimental model under identical scenario settings.
+- For fair comparisons:
+  - keep same scenario knobs (`num_MGs`, window, parallelization, seed policy),
+  - change only the ESS model (`linear` vs `ennc_lite`).
+
+## Quick Start
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. First sanity run
+Run from project root (the folder containing `main.py`).
 
-```bash
-python .\main.py --num_MGs 1 --data_file .\data\data_linear_regular_fast.json --simulation offline --approach hier --execution 1 --parallelization no --offline_train_days 1 --save_dir results_lite --dynamic_dir quick_start_linear
+## Main Run Pattern
+```powershell
+python .\main.py --num_MGs <N> --data_file .\data\<config>.json --simulation <offline|online> --approach hier --execution 1 --parallelization <yes|no> --save_dir results_lite --dynamic_dir <run_name>
 ```
 
-## What Was Done
-
-This branch integrates a new `ennc_lite` battery model into the REC EMS framework as a fully runnable ESS option.
-
-Implemented changes:
-- Added `ESS_ennc_lite` model and wired model selection in MG creation.
-- Added config-path plumbing to `Community`, `GA`, and `EMS_FIS`.
-- Added `offline_train_days` argument in `main.py` for practical offline windows.
-- Hardened fuzzy inference behavior (reduced `No firing rule!` instability).
-- Added robust dataset loading independent of current working directory.
-- Added benchmark/utility scripts and ENNC-lite example config files.
-- Added ENNC-lite LUT model JSON support generated from ENNC identification data.
-
-## Environment
-
-- Python: `3.12` recommended.
-- Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-`requirements.txt` already includes the plotting dependencies used by benchmark/report scripts.
-
-Run commands from project root:
-- `copy_REC_EMS_framework/` (the directory containing `main.py`)
-
-## Framework Usage (General)
-
-Basic run pattern:
-
-```bash
-python .\main.py ^
-  --num_MGs <N> ^
-  --data_file .\data\<config>.json ^
-  --simulation <offline|online> ^
-  --approach hier ^
-  --execution 1 ^
-  --parallelization <yes|no> ^
-  --save_dir results_lite ^
-  --dynamic_dir <run_name>
-```
-
-Optional for offline:
-
-```bash
+Offline-only option:
+```powershell
 --offline_train_days <days>
 ```
 
-Output folders:
+Key CLI arguments:
+- `--num_MGs`: number of MG nodes to instantiate from config architecture.
+- `--data_file`: scenario/config JSON path.
+- `--simulation`: `offline` or `online`.
+- `--approach`: `hier` or `self`.
+- `--execution`: number of repeated executions for stochastic runs.
+- `--parallelization`: GA objective eval in parallel (`yes`) or serial (`no`).
+- `--save_dir`: root output folder.
+- `--dynamic_dir`: run-specific output subfolder label.
+
+Output paths:
 - Offline: `results_lite/offline/hier/<dynamic_dir>/...`
 - Online: `results_lite/online/hier/<dynamic_dir>/...`
 
-## ENNC-lite Usage (Detailed)
-
-You can run ENNC-lite immediately after clone using the included model files:
-- `data/ennc_lite_model.json`
-- `data/ennc_lite_model_online.json`
-- ENNC source + training datasets are included under: `ENNC/`
-
-### 1. (Optional) Rebuild ENNC-lite LUT model from MAT data
-
-Default train data location used by the script:
-- `ENNC/ENNC/Ststem Identification/Models/trainRW*.mat`
-
-Example:
-
-```bash
-python .\scripts\build_ennc_lite_from_data.py ^
-  --train_glob "ENNC\ENNC\Ststem Identification\Models\trainRW*.mat" ^
-  --out_json "data\ennc_lite_model.json" ^
-  --soc_points 41 ^
-  --i_points 61 ^
-  --temp_values 25
-```
-
-### 2. Configure ESS in framework JSON
-
-Inside each MG ESS block (`mg0`, `mg1`, ...):
-
-```json
-"ESS": {
-  "model": "ennc_lite",
-  "ennc_lite_model": "data/ennc_lite_model.json",
-  "temp_c": 25.0,
-  "min_voltage_v": 2.5,
-  "max_voltage_v": 4.2,
-  "fallback_to_nominal_voltage": true
-}
-```
-
-Notes:
-- `ennc_lite_model` is required when `model` is `ennc_lite`.
-- Keep path relative to project root for portability.
-
-### 3. Run with ENNC-lite
-
-Offline example:
-
-```bash
-python .\main.py --num_MGs 2 --data_file .\data\data_ennc_lite_large_benchmark.json --simulation offline --approach hier --execution 1 --parallelization no --offline_train_days 7 --save_dir results_lite --dynamic_dir direct_ennc_lite
-```
-
-Online example:
-
-```bash
-python .\main.py --num_MGs 2 --data_file .\data\data_ennc_lite_online_tuned.json --simulation online --approach hier --execution 1 --parallelization no --save_dir results_lite --dynamic_dir online_ennc_lite_practical
-```
-
-## Recommended Starting Configs
-
-- Fast offline sanity:
+## Important Configs
+- Offline fast:
   - `data/data_linear_regular_fast.json`
   - `data/data_ennc_lite_regular_fast.json`
-- Larger offline comparison:
-  - `data/data_linear_large_benchmark.json`
-  - `data/data_ennc_lite_large_benchmark.json`
-- Online practical:
-  - `data/data_linear_online_practical.json`
-  - `data/data_ennc_lite_online_tuned.json`
+- Online tuned:
+  - `data/data_linear_online_w14.json`, `data/data_linear_online_w28.json`
+  - `data/data_ennc_lite_online_w14.json`, `data/data_ennc_lite_online_w28.json`
+- ENNC-lite LUT models:
+  - `data/ennc_lite_model.json`
+  - `data/ennc_lite_model_online.json`
 
-## Benchmark Helpers
+## Benchmark / Report Scripts
+- `scripts/generate_case_matrix_report.py`
+- `scripts/collect_case_runtimes.py`
+- `scripts/summarize_seed_subset.py`
+- `scripts/generate_selected_trajectories.py`
+- `scripts/summarize_ess_behavior.py`
 
-Scripts:
-- `scripts/build_ennc_lite_from_data.py`
-- `scripts/seed_sweep_compare.py`
-- `scripts/benchmark_matrix.py`
-- `scripts/benchmark_report.py`
-- `scripts/generate_healthy_comparison_graphs.py`
+Typical reduced workflow:
+1. Run selected comparison cases with `main.py`.
+2. Build cost report (`generate_case_matrix_report.py`).
+3. Collect runtime subset (`collect_case_runtimes.py`).
+4. Run seed subset and summarize (`summarize_seed_subset.py`).
+5. Generate trajectories and ESS behavior summaries.
 
-Healthy comparison report/figures are generated under:
-- `results_lite/benchmarks/healthy_comparison`
+## Final Exam Artifacts
+All generated exam artifacts are in:
+- `results_lite/benchmarks/case_matrix_report/`
 
-## Current Observed Behavior
+Main files:
+- `final_exam_report.md`
+- `comparison_report.md`
+- `runtime_report.md`
+- `robustness_report.md`
+- `comparison_summary.csv`
+- `runtime_case_summary.csv`
+- `robustness_summary.csv`
+- `ess_behavior_summary.csv`
 
-From healthy completed comparisons on this branch:
-- Offline scenarios: `ennc_lite` consistently outperformed `linear`.
-- Online practical scenarios: `linear` was slightly better than `ennc_lite`.
+Figures:
+- `figure_1_grouped_cost.png`
+- `figure_2_delta_pct.png`
+- `figure_3_grouped_monthly.png`
+- `figure_4_gain_heatmap.png`
+- `figure_5_runtime_grouped.png`
+- `figure_6_runtime_gain_pct.png`
+- `figure_7_robustness_errorbars.png`
+- `trajectories/*.png`
+
+## Notes
+- `ennc_lite` is stronger in tested offline scenarios, while `linear` is slightly better in tested online scenarios.
+- Very large raw `results_exec_0/results.json` files may exceed GitHub size limits; summaries/plots are the portable deliverables.
 
                  
