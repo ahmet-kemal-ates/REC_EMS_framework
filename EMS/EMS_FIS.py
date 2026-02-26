@@ -6,8 +6,9 @@ import numpy as np
 
 class EMS_FIS(EMS):
 
-    def __init__(self, community):
+    def __init__(self, community, config_path='data/data.json'):
         self.community = community
+        self.config_path = config_path
         self.fis_data = None
 
     '''
@@ -32,7 +33,7 @@ class EMS_FIS(EMS):
     '''
     def load_fis_data(self):
         self.fis_data = []
-        with open("data/data.json") as file:
+        with open(self.config_path, "r", encoding="utf-8") as file:
             self.data = json.load(file)
             self.fis_data = self.data["fuzzy_params"]
         return self.fis_data
@@ -151,11 +152,39 @@ class EMS_FIS(EMS):
         n_rules = self.fis_data["n_rules"]
         for rule_index in range(n_rules):
             weight = individual[n_MF_i * 2 + n_MF_o * 2 + rule_index]
-            self.fis_data["rules"][rule_index][2] = round(weight, 2)
+            self.fis_data["rules"][rule_index][2] = round(float(np.clip(weight, 0.01, 1.0)), 2)
         # consequents
         for cons_index in range(n_rules):
             cons = individual[n_MF_i * 2 + n_MF_o * 2 + n_rules + cons_index]
-            self.fis_data["rules"][cons_index][3] = round(cons)
+            self.fis_data["rules"][cons_index][3] = int(np.clip(round(cons), 1, 5))
+        self._sanitize_decoded_fis()
+
+    def _sanitize_trap(self, vals):
+        a, b, c, d = [float(v) for v in vals]
+        a = np.clip(a, -0.1, 1.1)
+        b = np.clip(b, a, 1.1)
+        c = np.clip(c, b, 1.1)
+        d = np.clip(d, c, 1.1)
+        return [round(a, 2), round(b, 2), round(c, 2), round(d, 2)]
+
+    def _sanitize_tri(self, vals):
+        a, b, c = [float(v) for v in vals]
+        a = np.clip(a, -0.1, 1.1)
+        b = np.clip(b, a, 1.1)
+        c = np.clip(c, b, 1.1)
+        return [round(a, 2), round(b, 2), round(c, 2)]
+
+    def _sanitize_decoded_fis(self):
+        self.fis_data["abscissas_MF_1_i"] = self._sanitize_trap(self.fis_data["abscissas_MF_1_i"])
+        self.fis_data["abscissas_MF_2_i"] = self._sanitize_tri(self.fis_data["abscissas_MF_2_i"])
+        self.fis_data["abscissas_MF_3_i"] = self._sanitize_tri(self.fis_data["abscissas_MF_3_i"])
+        self.fis_data["abscissas_MF_4_i"] = self._sanitize_tri(self.fis_data["abscissas_MF_4_i"])
+        self.fis_data["abscissas_MF_5_i"] = self._sanitize_trap(self.fis_data["abscissas_MF_5_i"])
+        self.fis_data["abscissas_MF_1_o"] = self._sanitize_trap(self.fis_data["abscissas_MF_1_o"])
+        self.fis_data["abscissas_MF_2_o"] = self._sanitize_tri(self.fis_data["abscissas_MF_2_o"])
+        self.fis_data["abscissas_MF_3_o"] = self._sanitize_tri(self.fis_data["abscissas_MF_3_o"])
+        self.fis_data["abscissas_MF_4_o"] = self._sanitize_tri(self.fis_data["abscissas_MF_4_o"])
+        self.fis_data["abscissas_MF_5_o"] = self._sanitize_trap(self.fis_data["abscissas_MF_5_o"])
 
     '''
     Returns the HEMS decisions.
@@ -165,8 +194,8 @@ class EMS_FIS(EMS):
     :rtype alpha_vector: list
     '''
     def get_output(self, soe_input_vector):
-        SoE = ctrl.Antecedent(np.arange(0, 1, 0.01), 'SoE')
-        alpha = ctrl.Consequent(np.arange(0, 1, 0.01), 'alpha')
+        SoE = ctrl.Antecedent(np.arange(0, 1.01, 0.01), 'SoE')
+        alpha = ctrl.Consequent(np.arange(0, 1.01, 0.01), 'alpha')
         SoE["very_low"] = fuzz.trapmf(SoE.universe, self.fis_data["abscissas_MF_1_i"])
         SoE["low"] = fuzz.trimf(SoE.universe, self.fis_data["abscissas_MF_2_i"])
         SoE["medium"] = fuzz.trimf(SoE.universe, self.fis_data["abscissas_MF_3_i"])
@@ -177,91 +206,24 @@ class EMS_FIS(EMS):
         alpha["medium"] = fuzz.trimf(alpha.universe, self.fis_data["abscissas_MF_3_o"])
         alpha["high"] = fuzz.trimf(alpha.universe, self.fis_data["abscissas_MF_4_o"])
         alpha["very_high"] = fuzz.trapmf(alpha.universe, self.fis_data["abscissas_MF_5_o"])
-        rule_index = 0
-        fuzzy_set_output = "none"
-        if self.fis_data["rules"][rule_index][3] == 1:
-            fuzzy_set_output = "very_low"
-        if self.fis_data["rules"][rule_index][3] == 2:
-            fuzzy_set_output = "low"
-        if self.fis_data["rules"][rule_index][3] == 3:
-            fuzzy_set_output = "medium"
-        if self.fis_data["rules"][rule_index][3] == 4:
-            fuzzy_set_output = "high"
-        if self.fis_data["rules"][rule_index][3] == 5:
-            fuzzy_set_output = "very_high"
-        rule1 = ctrl.Rule(SoE['very_low'], alpha[fuzzy_set_output])
-        rule_index = 1
-        fuzzy_set_output = "none"
-        if self.fis_data["rules"][rule_index][3] == 1:
-            fuzzy_set_output = "very_low"
-        if self.fis_data["rules"][rule_index][3] == 2:
-            fuzzy_set_output = "low"
-        if self.fis_data["rules"][rule_index][3] == 3:
-            fuzzy_set_output = "medium"
-        if self.fis_data["rules"][rule_index][3] == 4:
-            fuzzy_set_output = "high"
-        if self.fis_data["rules"][rule_index][3] == 5:
-            fuzzy_set_output = "very_high"
-        rule2 = ctrl.Rule(SoE['low'], alpha[fuzzy_set_output])
-        rule_index = 2
-        fuzzy_set_output = "none"
-        if self.fis_data["rules"][rule_index][3] == 1:
-            fuzzy_set_output = "very_low"
-        if self.fis_data["rules"][rule_index][3] == 2:
-            fuzzy_set_output = "low"
-        if self.fis_data["rules"][rule_index][3] == 3:
-            fuzzy_set_output = "medium"
-        if self.fis_data["rules"][rule_index][3] == 4:
-            fuzzy_set_output = "high"
-        if self.fis_data["rules"][rule_index][3] == 5:
-            fuzzy_set_output = "very_high"
-        rule3 = ctrl.Rule(SoE['medium'], alpha[fuzzy_set_output])
-        rule_index = 3
-        fuzzy_set_output = "none"
-        if self.fis_data["rules"][rule_index][3] == 1:
-            fuzzy_set_output = "very_low"
-        if self.fis_data["rules"][rule_index][3] == 2:
-            fuzzy_set_output = "low"
-        if self.fis_data["rules"][rule_index][3] == 3:
-            fuzzy_set_output = "medium"
-        if self.fis_data["rules"][rule_index][3] == 4:
-            fuzzy_set_output = "high"
-        if self.fis_data["rules"][rule_index][3] == 5:
-            fuzzy_set_output = "very_high"
-        rule4 = ctrl.Rule(SoE['high'], alpha[fuzzy_set_output])
-        rule_index = 4
-        fuzzy_set_output = "none"
-        if self.fis_data["rules"][rule_index][3] == 1:
-            fuzzy_set_output = "very_low"
-        if self.fis_data["rules"][rule_index][3] == 2:
-            fuzzy_set_output = "low"
-        if self.fis_data["rules"][rule_index][3] == 3:
-            fuzzy_set_output = "medium"
-        if self.fis_data["rules"][rule_index][3] == 4:
-            fuzzy_set_output = "high"
-        if self.fis_data["rules"][rule_index][3] == 5:
-            fuzzy_set_output = "very_high"
-        rule5 = ctrl.Rule(SoE['very_high'], alpha[fuzzy_set_output])
-        rule1.weight = self.fis_data["rules"][0][2]
-        rule2.weight = self.fis_data["rules"][1][2]
-        rule3.weight = self.fis_data["rules"][2][2]
-        rule4.weight = self.fis_data["rules"][3][2]
-        rule5.weight = self.fis_data["rules"][4][2]
-        infer_sys = ctrl.ControlSystem([rule1, 
-                                        rule2, 
-                                        rule3, 
-                                        rule4, 
-                                        rule5])
+        input_sets = ["very_low", "low", "medium", "high", "very_high"]
+        output_sets = {1: "very_low", 2: "low", 3: "medium", 4: "high", 5: "very_high"}
+        rules = []
+        for idx, in_set in enumerate(input_sets):
+            cons = int(np.clip(self.fis_data["rules"][idx][3], 1, 5))
+            out_set = output_sets[cons]
+            rule = ctrl.Rule(SoE[in_set], alpha[out_set])
+            rule.weight = float(np.clip(self.fis_data["rules"][idx][2], 0.01, 1.0))
+            rules.append(rule)
+        infer_sys = ctrl.ControlSystem(rules)
         simulator = ctrl.ControlSystemSimulation(infer_sys)
         alpha_vector = [0] * self.community.n_MGs
         for i in range(0, self.community.n_MGs):
-            simulator.input['SoE'] = soe_input_vector[i]
-            simulator.output['alpha'] = 0.5
+            simulator.input['SoE'] = float(np.clip(soe_input_vector[i], 0.0, 1.0))
             try:
                 simulator.compute()
                 alpha_vector[i] = round(simulator.output['alpha'], 2)
-            except:
-                print(f'[*CIPAR*] No firing rule!')
+            except Exception:
                 alpha_vector[i] = 0.5
         return alpha_vector
 

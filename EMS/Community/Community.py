@@ -4,7 +4,7 @@ from .MG.MG import MG
 
 class Community:
 
-    def __init__(self,  nMGs=None):
+    def __init__(self,  nMGs=None, config_path='data/data.json'):
         self.CPR = None,
         self.max_BTAU_m = None,
         self.TRAS_e = None,
@@ -16,6 +16,7 @@ class Community:
         self.u_pv = None,
         self.bill_fixed_costs = None,
         self.n_MGs = nMGs
+        self.config_path = config_path
         self.delta_t = None,
         self.nodes = None,
         self.create()
@@ -24,7 +25,7 @@ class Community:
     Creates the whole REC
     '''
     def create(self):
-        file_path = os.path.abspath('data/data.json')
+        file_path = os.path.abspath(self.config_path)
         with open(file_path, 'r') as file:
             data = json.load(file)
         self.delta_t = data['simulation']['delta_t']

@@ -1,6 +1,7 @@
 from .PV.PV import PV
 from .ESS.ESS_linear import ESS_linear
 from .ESS.ESS_empirical import ESS_empirical
+from .ESS.ESS_ennc_lite import ESS_ennc_lite
 import logging
 
 
@@ -11,23 +12,35 @@ class MG:
         min_2_h = 0.0166
         self.delta_t = simulation_data["delta_t"] * min_2_h
         self.PV = PV(mg_data["pv_plant"]["pv_price"])
-        attrs = [mg_data["ESS"]["model"],
-                mg_data["ESS"]["Q"],
-                mg_data["ESS"]["P_S_max"],
-                mg_data["ESS"]["a"],
-                mg_data["ESS"]["b"],
-                mg_data["ESS"]["B"],
-                mg_data["ESS"]["eta"],
-                mg_data["ESS"]["SoE_0"],
-                mg_data["ESS"]["V_n"],
-                mg_data["ESS"]["SoE_min"],
-                mg_data["ESS"]["SoE_max"],
-                mg_data["ESS"]["Q_n"]]
+        ess_cfg = mg_data["ESS"]
+        attrs = [ess_cfg["model"],
+                ess_cfg["Q"],
+                ess_cfg["P_S_max"],
+                ess_cfg["a"],
+                ess_cfg["b"],
+                ess_cfg["B"],
+                ess_cfg["eta"],
+                ess_cfg["SoE_0"],
+                ess_cfg["V_n"],
+                ess_cfg["SoE_min"],
+                ess_cfg["SoE_max"],
+                ess_cfg["Q_n"]]
 
-        if mg_data["ESS"]["model"] == "linear":
+        if ess_cfg["model"] == "linear":
             self.ESS = ESS_linear(*attrs)
-        if mg_data["ESS"]["model"] == "empirical":
+        elif ess_cfg["model"] == "empirical":
             self.ESS = ESS_empirical(*attrs)
+        elif ess_cfg["model"] == "ennc_lite":
+            self.ESS = ESS_ennc_lite(
+                *attrs,
+                ennc_lite_model=ess_cfg.get("ennc_lite_model"),
+                temp_c=ess_cfg.get("temp_c", 25.0),
+                min_voltage_v=ess_cfg.get("min_voltage_v", 2.5),
+                max_voltage_v=ess_cfg.get("max_voltage_v", 5.0),
+                fallback_to_nominal_voltage=ess_cfg.get("fallback_to_nominal_voltage", True),
+            )
+        else:
+            raise ValueError(f"[*CIPAR*] Unknown ESS model '{ess_cfg['model']}'")
         self.power_flows = {
             "p_L": [],
             "p_GL": [],

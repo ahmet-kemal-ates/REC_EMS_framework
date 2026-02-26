@@ -1,5 +1,6 @@
 import pandas as pd
 import json
+import os
 
 class Dataset:
 
@@ -37,7 +38,10 @@ class Dataset:
     Loads raw data.
     '''
     def load_dataset(self):
-        df = pd.read_csv("data/raw_data.csv",  sep=';', header=None)
+        here = os.path.abspath(__file__)
+        root = os.path.abspath(os.path.join(here, "..", "..", ".."))
+        data_path = os.path.join(root, "data", "raw_data.csv")
+        df = pd.read_csv(data_path,  sep=';', header=None)
         n_mg = df.shape[1]
         self.dataset = []
         for i in range(int(n_mg/2)):

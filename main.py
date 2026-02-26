@@ -18,6 +18,7 @@ parser.add_argument('--simulation', type=str, default='online', help="offline or
 parser.add_argument('--execution', type=int, default=1, help="# execution")
 parser.add_argument('--parallelization', type=str, default='yes', help="yes or no")
 parser.add_argument('--data_file', type=str, default='data/data.json', help="insert the configuration file")
+parser.add_argument('--offline_train_days', type=int, default=None, help="Limit offline hierarchical training window in days")
 args = parser.parse_args()
 # ======================================================================================
 
@@ -26,7 +27,7 @@ args = parser.parse_args()
 # with open("data/data.json") as file:
 #     global_data = json.load(file)
 
-with open(args.data_file):
+with open(args.data_file, "r", encoding="utf-8") as file:
     global_data = json.load(file)
 
 
@@ -51,7 +52,7 @@ else:
     par = False
 print(type(args.num_MGs))
 # ========================= number MGs has been added ===============
-community = Community(nMGs=args.num_MGs)
+community = Community(nMGs=args.num_MGs, config_path=args.data_file)
 print(f'Number of MGs: {community.n_MGs}, argument: {args.num_MGs}')
 # ===================================================================
 dataset = Dataset()
@@ -61,11 +62,11 @@ utility = Utility(simulation, approach, args.save_dir, args.dynamic_dir)  # for 
 ems = None
 if ems_choice == "FIS":
     from EMS.EMS_FIS import EMS_FIS
-    ems = EMS_FIS(community)
+    ems = EMS_FIS(community, config_path=args.data_file)
 trainer = None
 if trainer_choice == "GA":
     from Trainer.GA.GA import GA
-    trainer = GA()
+    trainer = GA(config_path=args.data_file)
 
 # start simulation
 dataset_l = len(dataset.dataset[0])
@@ -84,8 +85,12 @@ if simulation == "offline":
     # consider 364 days as training set and the last day of the year as test set
     # start_tr = 0
     # end_tr = dataset_l - tsls_per_day
-    start_tr = 0
     end_tr = dataset_l - tsls_per_day
+    if args.offline_train_days is None:
+        start_tr = 0
+    else:
+        tr_days = max(1, int(args.offline_train_days))
+        start_tr = max(0, end_tr - tr_days * tsls_per_day)
     start_ts = dataset_l - tsls_per_day
     end_ts = dataset_l
     trainig_set, test_set = dataset.get_training_test_sets(start_tr, end_tr, start_ts, end_ts)

@@ -48,9 +48,10 @@ class GA(Trainer):
     - opt_results: optimization results
     """
 
-    def __init__(self):
+    def __init__(self, config_path='data/data.json'):
         self.meta_params = None
         self.gene_lim = None
+        self.config_path = config_path
         self.load_data()
         # =============================================================================
         # extract meta-parameters:
@@ -314,7 +315,7 @@ class GA(Trainer):
         return False
 
     def load_data(self):
-        with open('data/data.json') as file:
+        with open(self.config_path, "r", encoding="utf-8") as file:
             ga_data = json.load(file)
         self.gene_lim = ga_data["optimization_params"]["gene_lims"]
         self.meta_params = ga_data["optimization_params"]["meta_params"]

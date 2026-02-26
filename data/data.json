@@ -34,7 +34,12 @@
         "pv_price": 7400
       },
       "ESS": {
-        "model": "linear",
+        "model": "ennc_lite",
+        "ennc_lite_model": "data/ennc_lite_model.json",
+        "temp_c": 25.0,
+        "min_voltage_v": 2.5,
+        "max_voltage_v": 5.0,
+        "fallback_to_nominal_voltage": true,
         "Q": 5,
         "P_S_max": 7,
         "a": 1100,
@@ -54,7 +59,12 @@
         "pv_price": 6000
       },
       "ESS": {
-        "model": "linear",
+        "model": "ennc_lite",
+        "ennc_lite_model": "data/ennc_lite_model.json",
+        "temp_c": 25.0,
+        "min_voltage_v": 2.5,
+        "max_voltage_v": 5.0,
+        "fallback_to_nominal_voltage": true,
         "Q": 5,
         "P_S_max": 7,
         "a": 1100,
