@@ -59,7 +59,7 @@ pip install -r requirements.txt
 `requirements.txt` already includes the plotting dependencies used by benchmark/report scripts.
 
 Run commands from project root:
-- `C:\Users\Asus\Desktop\Ahmet\VScodeFiles\integration_v2\original_framework`
+- `copy_REC_EMS_framework/` (the directory containing `main.py`)
 
 ## Framework Usage (General)
 
@@ -94,9 +94,9 @@ Output folders:
 Example:
 
 ```bash
-python "C:\Users\Asus\Desktop\Ahmet\VScodeFiles\integration_v2\ENNC\ENNC\Ststem Identification\build_ennc_lite_from_data.py" ^
-  --train_glob "C:\Users\Asus\Desktop\Ahmet\VScodeFiles\integration_v2\ENNC\ENNC\Ststem Identification\Models\trainRW*.mat" ^
-  --out_json "C:\Users\Asus\Desktop\Ahmet\VScodeFiles\integration_v2\original_framework\data\ennc_lite_model.json" ^
+python "<path-to-ENNC-repo>\ENNC\Ststem Identification\build_ennc_lite_from_data.py" ^
+  --train_glob "<path-to-ENNC-repo>\ENNC\Ststem Identification\Models\trainRW*.mat" ^
+  --out_json "data\ennc_lite_model.json" ^
   --soc_points 41 ^
   --i_points 61 ^
   --temp_values 25
