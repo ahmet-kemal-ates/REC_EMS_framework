@@ -1,0 +1,173 @@
+
+
+=== PAGE 1 ===
+
+ 
+ 
+ 
+ 
+RECall Project 
+ 
+Student works  
+ 
+Ahmet Kerbal  exam and thesis topic  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Antonino Capillo 
+August 3rd, 2024 
+CIPAR Labs 
+Via Eudossiana 18, 00184 Rome (IT) 
+
+
+=== PAGE 2 ===
+
+Summary 
+ 
+ 
+1. Exam topic .............................................................................................................. 2 
+1.1. Context and details ................................................................................................................ 2 
+2. Thesis topic ............................................................................................................. 3 
+2.1. Context and details ................................................................................................................ 3 
+BIBLIOGRAPHY ......................................................................................................... 4 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PAGE 3 ===
+
+2 
+ 
+1. Exam topic 
+ 
+ 
+The title is: “Synthesis of a data-driven ESS model by using real cell tests data”. 
+ 
+ 
+1.1. Context and details 
+ 
+ 
+Renewable Energy Communities (RECs) represent the new solution towards the concrete Smart 
+Grids (SGs) realization. Since 2018, in line with the EU RED II Directive, reported in [1], RECs are 
+defined as local electrical grids where participants (both consumers and prosumers), receive 
+revenues proportionally to the amount of locally generated green energy. Thanks to those incentive 
+mechanism, participants could become able to afford the high Photovoltaic (PV) plants and Energy 
+Storage Systems (ESSs) installation costs.  Italy, has received the RED II and has properly 
+legislated, making the RECs realization process begin.  Since costs are crucial for an efficient REC s 
+working, Energy Man agement Systems (EMSs), largely applied on SGs in Research  do far , are 
+required. Indeed, those systems optimize energy flows against one or more given Objective 
+Functions (OFs), included cost minimization. AI and Machine Learning (ML) come to help, leading 
+to approximate solutions when complexity (due to the number of participants, objectives, 
+constraints etc.) raises.  
+Additionally, more and more affordable REC component models are necessary for ensuring a high 
+simulation realism in training and testing EM S algorithms.  Specifically, ESSs are very relevant , 
+usually being the main leverages in an EMS optimal decision-making process.  
+ 
+CIPAR Labs have synthesized an online Hierarchical EMS (HEMS) for RECs, (as explained in [2]), 
+compliant to the Italian Legisl ation, where each participant has a local EMS aiming at the 
+participant self-consumption while one single REC-level orchestrator EMS, which aims at global 
+REC costs minimization, eventually overwrites the local EMSs optimal decisions. That work has 
+shown that HEMS can overperform local self -consumption in terms of REC costs minimization.  In 
+addition, an  ESS Equivalent Circuit Model  (ECM) has been synthesized for improving the 
+simulation realism. 
+ 
+Even though ECMs guarantee low computational costs, making them suitable for online EMSs and 
+a reasonable explainability level, precision is not  as high as in data-driven ESS model s. Thus, the 
+student will synthesize a data-driven state-of-the-art performant ESS model with a computational 
+cost lower enough for the application of an online EMSs strategy, both in training and in testing  
+phases. The reference paper,  reported in [ 3], with the corresponding open code, will be used as a 
+starting point  for the required software . To be precise, the student will implement, test and 
+document the reference paper code in a modular way , for a smooth integration into the HEMS 
+existing framework (integration that will be made by the student  himself). Python programming 
+language, Sphinx library implementation for code documentation , the writing of a  user manual and 
+the use of GitHub for versioning are required. 
+
+=== PAGE 4 ===
+
+3 
+ 
+2. Thesis topic 
+ 
+ 
+The title is: “Synthesis of a Kolmogorov-Arnold Network (KAN)  ESS model  for an online REC  
+HEMS”. 
+ 
+ 
+ 
+2.1. Context and details 
+ 
+ 
+Kolmogorov-Arnold Networks (KANs), according to [4], seems to become a trending topic in  the 
+matter of AI Explainability. As it can be observed by comparing empirical and data -driven models, 
+a tradeoff has to be reached between explainability and performance. Nevertheless, if the 
+explainability of the former could be combined with the precision of the latter, it wo uld yield a 
+highly significant result. 
+In that context, by furthering the work for the exam , the student will extend the ESS module by 
+adding a new KAN ESS model, by following the same steps of the aforementioned work.  The aim 
+is to achieve an explainable but also state-of-the-art performant data-driven ESS mode. In addition, 
+the student will integrate and test the model into the HEMS framework. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PAGE 5 ===
+
+4 
+ 
+BIBLIOGRAPHY 
+ 
+ 
+[1] RED II , DIEC TIVE (UE) 2018/2001 (RED II),  2028, https://eur-lex.europa.eu/legal-
+content/IT/TXT/?uri=uriserv%3AOJ.L_.2018.328.01.0082.01.ITA. 
+[2] A. Capillo, E. De Santis, F. M. Frattale Mascioli and  A, Rizzi, An Online Hierarchical Energy 
+Management System for Energy Communities, Complying with the Current Technical Legislation 
+Framework, ArXiv preprint, 2024, https://arxiv.org/abs/2402.01688. 
+[3]  M. Luzi, F. M. Frattale Mascioli, M. Paschero and A. Rizzi, "A White -Box Equivalent Neural 
+Network Circuit Model for SoC Estimation of Electrochemical Cells," in IEEE Tra nsactions on 
+Neural Networks and Learning Systems, vol. 31, no. 2, pp. 371 -382, Feb. 2020, doi: 
+10.1109/TNNLS.2019.2901062 
+[4] Z. Liu, Y. Wang, S. Vaidya, F. Ruehle, J. Halverson, M. Soljačić, T. Y. Hou and M . Tegmark, 
+KAN: Kolmogorov-Arnold Networks, ArXiv preprint, https://arxiv.org/abs/2404.19756, 2024. 

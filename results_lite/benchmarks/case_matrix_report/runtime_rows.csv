@@ -1,0 +1,17 @@
+case_id,simulation,parallel,window_days,model,elapsed_sec,dynamic_dir
+off_np_14,offline,no,14,linear,29.605,off_np_14_linear_rt
+off_np_14,offline,no,14,ennc_lite,38.58,off_np_14_ennc_lite_rt
+off_np_28,offline,no,28,linear,55.495,off_np_28_linear_rt
+off_np_28,offline,no,28,ennc_lite,71.803,off_np_28_ennc_lite_rt
+on_np_14,online,no,14,linear,629.534,on_np_14_linear_rt
+on_np_14,online,no,14,ennc_lite,835.767,on_np_14_ennc_lite_rt
+on_np_28,online,no,28,linear,1162.347,on_np_28_linear_rt
+on_np_28,online,no,28,ennc_lite,1588.089,on_np_28_ennc_lite_rt
+off_p_14,offline,yes,14,linear,6.822,off_p_14_linear_rt
+off_p_14,offline,yes,14,ennc_lite,7.849,off_p_14_ennc_lite_rt
+off_p_28,offline,yes,28,linear,9.125,off_p_28_linear_rt
+off_p_28,offline,yes,28,ennc_lite,10.722,off_p_28_ennc_lite_rt
+on_p_14,online,yes,14,linear,89.592,on_p_14_linear_rt
+on_p_14,online,yes,14,ennc_lite,124.642,on_p_14_ennc_lite_rt
+on_p_28,online,yes,28,linear,155.429,on_p_28_linear_rt
+on_p_28,online,yes,28,ennc_lite,216.862,on_p_28_ennc_lite_rt

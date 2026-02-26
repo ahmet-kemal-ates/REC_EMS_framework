@@ -1,0 +1,1301 @@
+
+
+=== PAGE 1 ===
+
+IEEE TRANSACTIONS ON NEURAL NETWORKS AND LEARNING SYSTEMS, VOL. 31, NO. 2, FEBRUARY 2020 371
+A White-Box Equivalent Neural Network Circuit
+Model for SoC Estimation of Electrochemical Cells
+Massimiliano Luzi , Member , IEEE, Fabio Massimo Frattale Mascioli, Member , IEEE, Maurizio Paschero,
+and Antonello Rizzi , Senior Member , IEEE
+Abstract— Smart grids, microgrids, and pure electric power-
+trains are the key technologies for achieving the expected goals
+concerning the restraint of CO
+2 emissions and global warm-
+ing. In this context, an effective use of electrochemical energy
+storage systems (ESSs) is mandatory. In particular, accurate
+state of charge (SoC) estimations are helpful for improving the
+ESS performances. To this aim, developing accurate models of
+electrochemical cells is necessary for implementing effective SoC
+estimators. Therefore, a novel neural network modeling technique
+is proposed in this paper. The main contribution consists in the
+development of a white-box neural design that provides helpful
+insights into the cell physics, together with a powerful nonlinear
+approximation capability, and a ﬂexible system identiﬁcation
+procedure. In order to do that, the system equations of a white-
+box equivalent circuit model (ECM) have been combined with
+computational intelligence techniques by approximating each
+circuit element with a dedicated neural network. The model
+performances have been analyzed in terms of model accuracy,
+SoC estimation effectiveness, and computational cost over two
+realistic data sets. Moreover, the proposed model has been
+compared with a white-box ECM and a gray-box neural network
+model. The results prove that the proposed modeling technique is
+able to provide useful improvements in the SoC estimation task
+with a competing computational cost.
+Index Terms — Battery management system (BMS), electro-
+chemical cell modeling, neural networks, state of charge (SoC)
+estimation, system identiﬁ cation, white-box modeling.
+I. I NTRODUCTION
+C
+LIMATE change and global warming are some of the
+most relevant problems of the modern era. Therefore,
+195 countries have stated their aim at adopting novel solutions
+for limiting global warming during the United Nation Climate
+Change Conference , attended in Paris in December 2015 [1].
+In this context, electrochemical energy storage systems (ESSs)
+are the key devices for achieving the expected goals. Indeed,
+restraint of global warming and of CO 2 emissions lays widely
+on the transition of the energy distribution system to the smart
+grid and microgrid concepts [2]–[5], and in the wide commer-
+cialization of pure electric vehicles [6], [7]. Speciﬁcally, effec-
+tive ESSs are mandatory for achieving a reliable application of
+those technologies. However, ESSs must be carefully managed
+Manuscript received September 7, 2018; revised December 19, 2018;
+accepted February 10, 2019. Date of publication March 22, 2019; date of
+current version February 5, 2020. (Corresponding author: Massimiliano Luzi.)
+The authors are with the Polo per la Mobilità Sostenibile Laborato-
+ries, Department of Information Engineering, Electronics and Telecommu-
+nications, University of Rome “La Sapienza,” 00184 Rome, Italy (e-mail:
+massimiliano.luzi@uniroma1.it; fabiomassimo.frattalemascioli@uniroma1.it;
+maurizio.paschero@uniroma1.it; antonello.rizzi@uniroma1.it).
+Color versions of one or more of the ﬁgures in this article are available
+online at http://ieeexplore.ieee.org.
+Digital Object Identiﬁer 10.1109/TNNLS.2019.2901062
+in order to achieve the required effectiveness. For this reason,
+any battery pack is always combined with a dedicated device
+called battery management system (BMS) [8].
+The main task of any BMS is to monitor the voltage
+and temperature of every elect rochemical cell, ensuring that
+each value stays in a safe range. Next, BMS is in-charge of
+performing the state of health and the state of charge (SoC)
+estimations. The former is an index giving information about
+the residual capacity of the cell at storing energy, whereas SoC
+indicates the amount of charge currently stored in it. Finally,
+BMS has to keep the ESS balanced, ensuring that every cell
+works in an operating point as much as possible close to that
+of the others.
+The SoC estimation is the most critical task of any BMS.
+Indeed, besides providing information about the available
+energy, an accurate and robust SoC estimation helps at
+maximizing the life and effectiveness of ESSs. Moreover,
+it makes easier performing other tasks of BMS, such as
+cells balancing [9]. Nevertheless, the SoC cannot be directly
+measured and its estimation m ust be deduced from other mea-
+surable quantities, namely, current, voltage, and temperature
+of the cell [10]. Several SoC estimation techniques have been
+proposed in [11]. Among them, the most performing methods
+are those based on state observers, such as extended Kalman
+ﬁlters [12] or unscented Kalman ﬁlters (UKFs) [13]. Despite
+these powerful methods, the related estimation accuracy lays
+widely on the development of accurate cell models. Therefore,
+great effort of the research co mmunity is focusing on the
+development of suitable, accurate, and ﬂexible models of
+electrochemical cells to be us ed in the SoC estimation task.
+Three modeling techniques can be identiﬁed: white-box,
+gray-box, and black-box. White-box techniques aim at devel-
+oping models that expose explicitly the physics of the
+cell. Electrochemical models [14], [15] and equivalent cir-
+cuit models (ECMs) [16], [17] are examples of white-box
+techniques. The former ones are based on the chemical
+processes occurring at the molecular level, whereas ECMs
+emulate the cell behavior by means of the connection of
+lumped electrical dipoles. Conve rsely, gray-box and black-
+box techniques aim at developing effective and ﬂexible mod-
+els that do not expose necessarily the physics of the cell.
+These models are mostly based on computational intelli-
+gence techniques that have proved to be particularly effective
+at performing system identiﬁcation of nonlinear dynamical
+systems [18]–[21]. Examples of black-box models of elec-
+trochemical cells can be found in [22]–[24], where a radial
+basis function neural network, a wavelet neural network,
+2162-237X © 2019 I EEE. Personal u se is perm itted, but republication/redistribution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 2 ===
+
+372 IEEE TRANSACTIONS ON NEURAL NETWORKS AND LEARNING SYSTEMS, VOL. 31, NO. 2, FEBRUARY 2020
+and an extreme learning machine have been used to this
+purpose. A gray-box modeling technique has been ﬁrst pro-
+posed in [25], in which an ensemble of neural networks has
+been used for partly exposing the physics of the cell.
+White-box and black-box techniques have opposite prop-
+erties. Typically, white-box models offer a complete insight
+into the physics of electrochemical cells that is helpful for
+performing accurate SoC estima tions. Nevertheless, the most
+accurate electrochemical models are too much computational
+demanding for being used in the SoC estimation task. On the
+other hand, performing system identiﬁcation of ECMs is
+often a stiff and time-consuming task [26]. Otherwise, it is
+possible to make system identiﬁcation more ﬂexible, as long
+as ECM is largely simpliﬁed so that it does not consider
+anymore the nonlinearities of electrochemical cells [17], [27].
+Conversely, black-box models are able to easily catch the
+nonlinear behaviors of the cells. Unfortunately, they do not
+provide any insight into the physics, so that their performance
+in the SoC estimation task is often not satisfactory [25]. Very
+promising performances have been achieved with the gray-box
+model. Herein, an ensemble of neural networks has been
+used for modeling the nonlinearities of the cell, together with
+keeping a suitable insight into the most important physical
+properties. Nevertheless, the effectiveness of the gray-box
+model is subject to some architectural constraints that limit
+its ﬂexibility.
+From the above-mentioned discussion, it is clear that the
+most suitable model for the SoC estimation task should belong
+to the white-box technique, it should be able to character-
+ize the nonlinearities of electrochemical cells, as well as it
+should have a ﬂexible system identiﬁcation procedure. Thus,
+in this paper, a novel white-box equivalent neural network
+circuit (ENNC) model is proposed with the aim of achieving
+all the previous goals. In particular, the ENNC is an evolution
+of the gray-box neural networks ensemble (NNE) proposed
+in [25]. Similar to NNE, ENNC is also composed of an
+ensemble of distinct neural networks, each one devolved
+to approximate speciﬁc nonlinear functions of the system
+equations. In particular, the white-box architecture of ECMs
+has been used for determining the system equations of ENNC.
+Speciﬁcally, the value of each resistor and capacitor has
+been approximated by means of a dedicated neural network.
+Consequently, ENNC belongs to the white-box technique
+because it relies on the ECM equations. At the same time,
+the learning capabilities of neural networks make possible to
+model the nonlinearities of the cell together with a ﬂexible
+system identiﬁcation procedur e. To the best of the authors’
+knowledge, this is the ﬁrst time that neural networks have
+been combined with the ECM ar chitecture for achieving a
+powerful white-box model of electrochemical cells. Moreover,
+the proposed approach also represents a novelty in the way
+ap r i o r iknowledge is used for developing suitable neural
+network architectures, leveraging the white-box property that
+provides insight into the physics of the system.
+This paper is organized as follows. An overview of model-
+ing electrochemical cells is pres ented in Section II. Section III
+introduces the architecture and the implementation of ENNC.
+The experimental setup and the achieved results are discussed
+in Sections IV and V, respectively. Finally, Section VI draws
+the concluding remarks.
+II. B
+ACKGROUND
+Any electrochemical cell can be thought as a nonlinear
+dynamical system whose behavior is affected by several
+physical quantities, namely, the input current, the terminal
+voltage, the cell temperature, and the amount of stored
+charge.
+As shown in [26] and [28], the voltage response of electro-
+chemical cells can be characterized by the superimposition
+of three main contributions. Each of these distinct voltage
+responses is related to a different timescale, namely, the instan-
+taneous, the dynamic, and the quasistationary ones. The
+instantaneous response V
+ist tracks the memoryless relationship
+between the input current and the terminal voltage due to the
+internal resistance. The dynamic contribution Vdyn tracks the
+voltage transient response that exhibits a low-pass behavior
+with respect to the input current. Finally, the quasi-stationary
+term V
+qst is coincident with the well-known open-circuit volt-
+age (OCV) and it represents the voltage contribution related
+to the amount of charge actually stored in the cell. Because
+of the nonlinear electrochemi cal processes occurring during
+the charging/discharging pha ses, each of the internal voltage
+responses can have a potential nonlinear dependence on the
+main physical quantities, namely, the current I
+in,S o C ,a n dt h e
+cell temperature Tin. Therefore, the canonical state-form equa-
+tions of electrochemical cells can be formalized as follows :
+SoC[k + 1]= FSoC(SoC[k], Iin[k])
+Vdyn[k + 1]= Fdyn(Vdyn[k], SoC[k], Iin[k], Tin[k])
+Vout[k]= Vqst(SoC[k], Iin[k], Tin[k]) + Vdyn[k]+
++ Vist(SoC[k], Iin[k], Tin[k]) (1)
+where k is the temporal index, the output variable is the
+terminal voltage Vout, the state variables are {SoC, Vdyn},
+whereas FSoC(.), Fdyn(.), Vqst(.),a n d Vist(.) are the generic
+nonlinear functions. The function FSoC(.) is well deﬁned
+by the Coloumb counting algorithm [29], in which SoC is
+evaluated by means of the normalized discrete approximation
+of the integral of the input current
+F
+SoC(SoC[k], Iin[k]) = SoC[k]+ Ts
+Cn
+Iin[k]. (2)
+In the above-mentioned formula, Cn is the nominal capacity
+of the cell, whereas Ts is the sampling time. In particular, Cn
+is the total amount of charge that the cell can store.
+It has been largely discussed in previous works the impor-
+tance of identifying the three main distinct voltage responses
+of electrochemical cells [25], [26], [28]. Indeed, an effec-
+tive separation and approximation of V
+ist, Vdyn,a n d Vqst
+have proved to provide a better model accuracy, as well as
+a more accurate and robust SoC estimation. To this aim,
+two main modeling techniques have been proposed in the
+literature. The ﬁrst method lays on a white-box modeling
+approach [17], [26], [28], whereas the second one uses a
+gray-box technique [25].
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 3 ===
+
+LUZI et al. : WHITE-BOX ENNC MODEL FOR SoC ESTIMATION OF ELECTROCHEMICAL CELLS 373
+Fig. 1. ECM of an electrochemical cell.
+The white-box approach is based on the ECM shown
+in Fig. 1. Herein, each distinct voltage contribution is mod-
+eled through the explicit electric response of suitable cir-
+cuit elements. The instantaneous response V
+ist is modeled
+through a resistor representing the internal resistance of the
+cell; the low-pass voltage response Vdyn is modeled with the
+series of N parallel resistor–capacitor ( RC) dipoles; ﬁnally,
+the quasi-stationary voltage response Vqst is modeled through
+the electric response of a nonlinear capacitor. The model
+owes its white-box nature to the explicit modeling of each
+internal contribution by means of the well-deﬁned constitutive
+equations of the considered circuit elements.
+In the gray-box approach, the identiﬁcation and separation
+of the three main voltage contributions are achieved by using
+an ensemble of distinct and specialized neural networks. The
+method has been formalized in the NNE model proposed
+in [25]. The architecture consists of several distinct neural
+networks, each one specialized at identifying speciﬁc nonlinear
+functions appearing in the state-form equations of the system
+to be identiﬁed. With regards t o electrochemical cells, NNE
+counts three neural networks, each one dedicated to one of the
+three main voltage contributions. Thus, a multilayer perceptron
+(MLP), a leaky recurrent neural network [30], and a functional
+link neural network (FLNN) [31] have been used for model-
+ing the instantaneous, the dynamic, and the quasi-stationary
+voltage responses, respectively. This architecture makes NNE
+belonging to the gray-box technique because the model is able
+to effectively approximate the system equations (1) as well as
+to expose the three main voltage contributions even if explicit
+and well-deﬁned physical equations have not been considered.
+ECM and NNE counterbalance themselves in terms of com-
+plexity, ﬂexibility, and generalization capability. The former is
+a very simple and almost linear model. Consequently, ECM is
+very fast both in the voltage prediction and in the SoC estima-
+tion task. Furthermore, its white-box nature allows a complete
+understanding of the cell behavior. Nevertheless, ECM has a
+very rigid architecture that does not allow to consider almost
+any of the nonlinearities affecting the main physical quantities.
+NNE is deﬁnitively more complex than ECM. Despite that,
+it easily takes into account the nonlinear behaviors of the
+cell, thanks to its architecture and to the learning capabilities
+of neural networks. As a result, NNE is more accurate and
+it performs better in the SoC estimation task. Moreover, its
+gray-box nature still allows a good understanding of the
+cell behavior. However, NNE must respect some architectural
+constraints in order to ensure its effectiveness at separating and
+identifying the three main voltage responses of electrochemical
+cells. Consequently, NNE is also not as ﬂexible to cover
+all the possible nonlinear rela tionships between each voltage
+contribution and the i nput physical quantities.
+Fig. 2. Block diagram of the ENNC model.
+III. E QUIV ALENT NEURAL NETWORK CIRCUIT
+A. Model Architecture
+The novel ENNC model has been developed to overcome
+the lack of ﬂexibility characterizing both ECM and NNE.
+In particular, the proposed model aims at taking advantage
+of the strengths of both the white-box and the gray-box
+techniques. Thus, ENNC inherits from the circuit shown
+in Fig. 1 the overall model architecture and its white-box
+nature based on the connection of lumped elements. On the
+other hand, it inherits from the NNE design, the ﬂexible
+system identiﬁcation based on th e learning procedure, and the
+nonlinear approximation capability typical of neural networks.
+The block diagram of ENNC is shown in Fig. 2. The
+overall architecture is actually coincident with that of ECM.
+Nevertheless, the elements used in the proposed model are not
+properly electrical components. Indeed, they can be thought as
+generic dipoles generalizing the constitutive equations of the
+original electrical devices. Thus, each resistor and capacitor
+still impose V
+R = RI R and IC =
+∫
+VC/Cdt , respectively,
+but the values of the resistance and of the capacitance are
+deﬁned as generic nonlinear functions of the main physical
+quantities Iin, Tin, and SoC. More precisely, each of these
+nonlinear functions has been approximated with a dedicated
+neural network, whose inputs are the tuples uist, udyn,a n duqst,
+referring to the instantaneous, dynamic, and quasi-stationary
+elements, respectively. Theref ore, the circuit architecture of
+ECM has been used for imposing the physical equations
+of the circuit elements, wher eas the neural networks have
+allowed to generalize each resistance and capacitance as a
+nonlinear function of the input physical quantities. Considering
+the above-mentioned discussion, the system equations can be
+written as follows:
+⎡
+⎢⎢⎢⎣
+SoC[k + 1]
+V
+dyn1 [k + 1]
+..
+.
+V
+dynN [k + 1]
+⎤
+⎥⎥⎥⎦ = A(udyn[k])
+⎡
+⎢⎢⎢⎣
+SoC[k]
+Vdyn1 [k]
+..
+.
+V
+dynN [k]
+⎤
+⎥⎥⎥⎦+B(udyn[k])Iin[k]
+Vout[k]= Vqst(uqst[k]) +
+N∑
+i=1
+ωdyni Vdyni [k]
++ Rist(uist[k])Iin[k] (3)
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 4 ===
+
+374 IEEE TRANSACTIONS ON NEURAL NETWORKS AND LEARNING SYSTEMS, VOL. 31, NO. 2, FEBRUARY 2020
+where N is the number of RC dipoles modeling the dynamic
+response Vdyn, M = N + 1 is the state-space dimension of the
+model, A(udyn[k]) is a M × M diagonal matrix, B(udyn[k]) is
+a M × 1m a t r i x ,Vdyni and ωdyni are the output and the weight
+of the ith dynamic dipole, respectively, Rist(.) is the nonlinear
+function related to the instantaneous resistor, and the function
+Vqst(.) is coincident with the OCV–SoC curve that is typically
+used for modeling the quasi-stationary capacitor Cqst [17]. The
+matrices A(udyn[k]) and B(udyn[k]) are deﬁned as follows:
+A(udyn[k]) =
+⎡
+⎢⎢⎢⎢
+⎢
+⎢
+⎢
+⎢⎣
+10
+e
+−T
+s
+Tdyn1(udyn[k])
+...
+0 e
+−Ts
+TdynN (udyn[k])
+⎤
+⎥⎥⎥⎥
+⎥
+⎥
+⎥
+⎥⎦
+(4)
+B(u
+dyn[k]) =
+⎡
+⎢⎢
+⎢⎢⎢
+⎢
+⎢
+⎢
+⎢⎢⎢
+⎢
+⎢
+⎢⎣
+Ts
+Cn⎛
+⎜⎝1 − e
+−Ts
+Tdyn1(udyn[k])
+⎞
+⎟⎠ Rdyn1(udyn[k])
+..
+.⎛
+⎜⎝1 − e
+−T
+s
+TdynN (udyn[k])
+⎞
+⎟⎠ RdynN (udyn[k])
+⎤
+⎥⎥
+⎥⎥⎥
+⎥
+⎥
+⎥
+⎥⎥⎥
+⎥
+⎥
+⎥⎦
+(5)
+where R
+dyni (.) is the nonlinear function modeling the ith
+dynamic resistor, whereas the ith dynamic capacitor has been
+modeled by means of the characteristic time constant, whose
+value is deﬁned by the nonlinear function T
+dyni (.).
+B. Neural Network Implementation
+The neural network implementation of ENNC is shown
+in Fig. 3. The model is composed of four main neural net-
+works, each one modeling one of the circuit elements shown
+in Fig. 2.
+The instantaneous resistor R
+ist, the dynamic resistors
+Rdyn ={ Rdyn1,..., RdynN }, and the dynamic time constants
+τdyn ={ τdyn1,...,τ dynN } have been modeled with distinct
+and dedicated MLPs. In particular, the MLP related to Rist
+has only one output neuron b ecause the model has only one
+instantaneous resistor. Conversely, the MLPs related to Rdyn
+and τ dyn count N output neurons, with N equal to the number
+of RC dipoles comprising the overall dynamic response of the
+model. Concerning the input tuples, both the instantaneous and
+the dynamic electrical components can be potentially affected
+by any of the physical quan tities. Consequently, u
+ist and udyn
+can include any kind of combination of Iin,S o C ,a n dTin.
+In accordance with [25], [32], and [12], the capacitor Cqst
+has been modeled by means of the nonlinear OCV–SoC
+curve that provides directly the value of the quasi-stationary
+voltage Vqst as a function of SoC. In particular, it has been
+already shown in [25] that FLNN offers the best approxima-
+tion performances of the OCV–SoC curve with respect to other
+neural network architectures by using a functional reservoir
+composed of Chebyshev and trigonometric polynomials. Thus,
+Fig. 3. Neural network imple mentation of the ENNC model.
+this nonlinear curve has been approximated through an FLNN
+taking as input the tuple uqst and providing as output the value
+of Vqst. Accordingly with the OCV–SoC representation, SoC is
+a mandatory input of FLNN and it must be always included in
+uqst. Although Vqst can be affected by Iin, only the temperature
+Tin can be considered as a further input of the network. This
+is the only constraint of the model and it is necessary for
+avoiding any kind of conﬂict between the MLP modeling R
+ist
+and the FLNN modeling Vqst. Indeed, since both the networks
+have a memoryless architecture, the inclusion of Iin in the
+tuple uqst will cause the FLNN trying to approximate part of
+the instantaneous voltage Vist, compromising the effectiveness
+of the MLP related to Rist.
+The other blocks comprising ENNC perform the remaining
+calculations for implementing the system equations (3). Thus,
+the value of R
+ist is multiplied by Iin to get the instantaneous
+contribution Vist. Similarly, the state update equations related
+to each RC dipole are applied for obtaining the values of
+every Vdyni . Moreover, the ﬁnal value of the dynamic con-
+tribution Vdyn has been obtained as the weighted sum of the
+single responses Vdyni . Consequently, the learning procedure
+is in-charge of training the weights ωdyni as well.
+IV . EXPERIMENTAL SETUP
+A. Data Sets
+Two distinct data sets have been considered for validating
+the proposed ENNC. Both of them have been chosen in order
+to test the model upon measurements related to generic or
+realistic applications of the cell. Indeed, the main advantage
+of the proposed approach is its greater ﬂexibility that allows
+to perform system identiﬁcation upon generic data, avoiding
+speciﬁc and time-consuming tests.
+The ﬁrst set is the Randomized Battery Usage Data Set ,
+collected by NASA Ames Research Center [33]. It is composed
+of the measurements performed over a 2 .1A hL i - i o nc e l l
+model 18 650 tested with a randomly generated sequences
+of charging/discharging pulses. Starting form a fully charged
+cell in a stationary condition (i.e., SoC = 1a n d V
+dyn = 0),
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 5 ===
+
+LUZI et al. : WHITE-BOX ENNC MODEL FOR SoC ESTIMATION OF ELECTROCHEMICAL CELLS 375
+Fig. 4. Sequences of Iin,S o C , Tin,a n d Vout related to the Randomized
+Battery Usage Data Set .
+each pulse of the sequence is selected randomly from the
+set {−4.5A, −3.75A, −3A, −2.25A, −1.5A, −0.75A, 0.75A,
+1.5A, 2.25A, 3A, 3 .75A, 4.5A}, and it is applied to the cell
+until either the terminal voltage goes outside the range [3 .2
+V, 4.2 V] or 5 min have passed. In particular, the input current
+Iin, the terminal voltage Vout, and the surface temperature
+Tin have been measured with a s ampling time of 1 s. The
+SoC sequence has been retrieved by applying expression (2),
+considering Cn = 2.1 Ah. The Training Set includes the ﬁrst
+100 pulses of the ﬁrst random cycling test performed on the
+cell ID RW9. Similarly, the Test Set is composed of the ﬁrst
+100 pulses related to the second random cycling test of the
+same cell. The sequences of I
+in, Vout, Tin, and SoC of the
+NASA data set are shown in Fig. 4.
+The second data set has been collected autonomously by
+means of a self-developed progr ammable battery cycler that
+emulates the use of electroch emical cells in the realistic
+environment of a pure electric vehicle. The data set has been
+collected by testing a lithium polymer cell EiG ePLB C020
+characterized by an effective capacity of 15 Ah simulating its
+usage in an electric car similar to the Nissan Leaf.T w od i f f e r -
+ent trips have been considered for building the Training and the
+Test Sets. In order to consider a realistic environment, both the
+trips have been composed by mixing urban, extra-urban, and
+highway-driving cycles with rests and battery-charging phases.
+The considered driving cycles have been selected from the
+Federal T est Procedure(FTP) repository aiming at considering
+a realistic use of the cell. The complete list of the cycles
+comprising both the Training and the Test Sets is shown
+in Table I. The Training Set consists in a trip of 277 .64 km
+for a total of about 12 h of data, whereas the Test Set counts
+163.24 km and about 7 h of data. The measurements of I
+in,
+Vout, and SoC have been performed with a sampling time of
+TABLE I
+LIST OF THE DRIVING CYCLES COMPRISING THE ePLB D ATA SET
+Fig. 5. Sequences of Iin, SoC, and Vout comprising the ePLB data set.
+1 s and the resulting sequences are shown in Fig. 5. Again,
+the SoC sequence has been evaluated by means of expression
+(2), considering Cn = 15 Ah.
+B. ENNC Implementation and Training
+The ENNC model has been developed in Python by means
+of the framework Keras running on top of the backend Theano.
+In particular, the whole architecture has been implemented
+as a unique computational graph. Thus, it has been possi-
+ble to train ENNC through the direct minimization of the
+mean squared error (MSE) between the measured and the
+estimated output voltage V
+out. The training procedure has been
+performed with the gradient descent backpropagation (GDBP)
+algorithm that has been run with the optimizer Nadam. Indeed,
+preliminary tests have proved t hat this optimizer reached the
+most effective results with respect to other alternatives such
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 6 ===
+
+376 IEEE TRANSACTIONS ON NEURAL NETWORKS AND LEARNING SYSTEMS, VOL. 31, NO. 2, FEBRUARY 2020
+as Adam, Adadelta,o r RMSprop. Both the training procedure
+and all the performed tests have been run on a laptop featuring
+a quad-core Intel i7 7770HQ 2.8 GHz and 16-GB RAM.
+Moreover, GDBP has been run for 2000 epochs. The Glorot
+Normal procedure has been considered for initializing all the
+weights of ENNC, except for those related to FLNN. Indeed,
+it has been preferred to initialize these weights to zero in order
+to avoid oscillations due to a ra ndom mixing of the functional
+reservoir of FLNN [25].
+It is worth noting that, even if the whole model is trained
+with a supervised approach, each internal network is actu-
+ally trained in an unsupervised way. Indeed, ground-truth
+sequences of the internal resistance R
+ist, the dynamic resis-
+tances Rdyn, the dynamic time constants τdyn,a n dt h e
+quasi-stationary voltage Vqst are not available at training time.
+Consequently, the outputs of all the MLPs and of FLNN are
+unknown, so that their learning procedure relies necessarily
+on an unsupervised scheme. Despite that, the effectiveness
+of GDBP is ensured by the white-box nature of the model.
+Indeed, the system equations deﬁned in (3) force each internal
+network at modeling only the speciﬁc electrical component to
+which they are devolved, making unnecessary the knowledge
+of ground truth outputs.
+C. ENNC Conﬁgurations
+Several metaparameters need to be set in order to get the
+most suitable conﬁguration of ENNC. First, it is necessary
+to select which quantities among I
+in, SoC, and Tin should
+comprise the input tuples uist, udyn,a n duqst. Second, the num-
+ber of hidden layers, the number of neurons per layer, and
+the activation functions must be set for each of the MLPs
+modeling R
+ist, Rdyn,a n d τ dyn. Finally, it is necessary to
+conﬁgure the functional reservoir of the FLNN approximating
+the voltage response Vqst. It is clear that a complete grid search
+of all the possible conﬁgurations of ENNC was impracticable.
+Therefore, only a reasonable and suitable subset of them has
+been analyzed, looking for the best model setup.
+With regards to the input tuples, all the possible combina-
+tions of the quantities I
+in,S o C ,a n dTin have been investigated.
+However, it has been imposed the same conﬁgurations for uist
+and udyn in order to limit the number of combinations to be
+tested. Consequently, every MLP shares the same input tuple.
+Regarding FLNN, only two input conﬁgurations were available
+for u
+qst. Indeed, as explained in Section III-B, this input tuple
+can be composed of only SoC or it can include SoC and the
+temperature Tin. In particular, the inclusion of the temperature
+has been aligned with those of the inputs uist and udyn.
+All the MLPs share the same setup concerning the number
+of hidden layers, the number of neurons per layer, and the
+activation functions. In particular, all the hidden layers have
+been conﬁgured with a ﬁxed value of 15 neurons. Conversely,
+the number of output neurons depends on the speciﬁc elec-
+trical component the MLP is approximating, as explained in
+Section III-B. Therefore, the MLP related to R
+ist counts one
+output neuron, whereas those modeling Rdyn and τdyn have N
+neurons in the output layer. Speciﬁcally, the model has been
+conﬁgured with N = 2.
+Starting from this baseline conﬁguration, a grid of eight
+architectures has been analyzed. M ore precisely, two different
+numbers of hidden layers and two different hidden activation
+functions have been tested for all the MLPs. Furthermore, two
+output activation functions have been analyzed for the MLPs
+modeling R
+ist and Rdyn.
+First, the impact of using one or two hidden layers has
+been investigated. In particular, the aim was to state if a
+higher approximation capability were beneﬁcial for modeling
+the circuit elements of ENNC. Second, besides the most
+common hyperbolic tangent (tanh) activation, also the more
+computationally efﬁcient rectiﬁer linear unit (relu) function
+has been investigated for the hidden layers.
+The setup of the output activation functions deserves a more
+detailed argumentation. Concerning Rist and Rdyn, there were
+no particular constraints on their effective modeling and two
+different output functions have been tested. The ﬁrst one is
+the standard linear (lin) activation that is commonly used in
+function approximation problems. However, the value of a
+resistance shall not be negative in order to provide a physical
+interpretation to its functionality. Therefore, it has been chosen
+to force the nonnegativity of R
+ist and Rdyn by using a sigmoid
+(sig) output activation function. Conversely, the lin activation
+was impracticable for the output layer of the MLP modeling
+τ
+dyn. Therefore, only sig has been considered in this case. This
+choice was forced by the need for ensuring the stability of the
+model and of its training procedure. Indeed, the value of any
+time constant cannot be in any case lower or equal to zero.
+Otherwise, the model is unstable and the overall output can
+easily result in a not a number that compromises the success of
+the training procedure. Moreover, the value range of the time
+constants of any electrochemical cell is very wide, since it
+can go from tens to thousands of seconds [26]. Consequently,
+the training procedure can be ineffective at ﬁnding a suitable
+modeling of the τ
+dyn vector. The use of a sig activation has
+allowed to solve both the problems. Indeed, it guarantees
+always a positive value for each τ
+dyni , ensuring the stability of
+the model. Moreover, the output value range is limited from 0
+to 1 and it can be easily denormalized for getting the desired
+actual range. Speciﬁcally, the denormalization of each τ
+dyni
+has been implemented with the following expression :
+τdyni =[ τmin + τMLPi (τmax − τmin)]γi (6)
+where τdyni and τMLPi are the time constant of the ith RC
+dipole and the ith output of the MLP, respectively, whereas
+τmax and τmin are, respectively, the maximum and minimum
+admissible values for τdyni . Moreover, it has been introduced
+the tuning factor γi in order to have a suitable tolerance in the
+denormalization process. Speciﬁcally, τmax and τmin have been
+set to 10 000 and 10 s, respectively, whereas the coefﬁcients
+γ
+i are tuned by the training procedure.
+The conﬁguration of the FLNN modeling the voltage
+response of Cqst has been already analyzed in [25]. In this
+paper, the best results have been obtained by considering
+a functional reservoir composed of a mixture of Chebyshev
+polynomials of the ﬁrst kind from the 1st to the 20th degree,
+and of trigonometric polynomials from the 1st to the 10th
+degree. However, Chebyshev polynomials are characterized
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 7 ===
+
+LUZI et al. : WHITE-BOX ENNC MODEL FOR SoC ESTIMATION OF ELECTROCHEMICAL CELLS 377
+TABLE II
+OVERVIEW ON THE MODEL CONFIGURATIONS
+by suffering signiﬁcantly from the Runge’s phenomenon and
+by having a high computational load. For this reason, it has
+been chosen to substitute them with Bernstein polynomials.
+Indeed, they allow to avoid Runge’s effect and their evaluation
+is much more computationally efﬁcient with respect to Cheby-
+shev polynomials. Therefore, FLNN has been conﬁgured with
+a functional reservoir composed of 21 neurons evaluating
+the Bernstein polynomials from the 0th to the 20th degree,
+plus 20 neurons evaluating both sinusoidal and cosinusoidal
+polynomials from the 1st to the 10th degree. Preliminary tests
+have been conducted and this conﬁguration has proved to offer
+a better model accuracy and a faster evaluation with respect
+to the Chebyshev polynomials. The sig activation function has
+been considered for the output layer of FLNN in accordance
+with [25]. Summarizing, the overview of the considered model
+conﬁgurations is shown in Table II.
+V. P
+ERFORMANCES ANALYSIS
+A. Performance Indices
+The performances have been evaluated by means of three
+indices: Vout evaluates the model accuracy, SoC tracks its
+effectiveness in the SoC estimation task, and F is a suitable
+ﬁtness coefﬁcient that summarizes the model performances
+jointly with its computational cost.
+The ﬁrst performance index Vout aims at analyzing the
+overall model accuracy. Its deﬁnition is straightforward since
+it is automatically represented by the MSE performed at
+estimating the output voltage V
+out. Speciﬁcally, Vout has been
+evaluated only on Test Set sequences in order to verify the
+generalization capability of the model.
+The effectiveness in the SoC estimation task 
+SoC has
+been analyzed by means of a suitable SoC estimator. To this
+aim, Kalman ﬁltering approaches have been considered, and
+SoC estimation has been performed with a square root UKF
+(SR-UKF) state estimator [13]. S peciﬁcally, the state vector
+has been always initialized considering SoC = 0.5a n d
+V
+dyn = 0. Again, the SoC estimation task has been performed
+on Test Set sequences only. In order to avoid straightforward
+estimations, SR-UKF has been started with a temporal offset
+with respect to the ﬁrst sample of the sequences. This way,
+the cell is in an unknown nonstationary working point at the
+beginning of the SoC estimation task, so that each of its
+dynamical states has a nonzero and likewise unknown value.
+Two different temporal offsets have been considered aiming at
+analyzing not only the mere SoC estimation accuracy but also
+its robustness. Indeed, this procedure has allowed to analyze
+the capability of SR-UKF, jointly with the considered model,
+at correcting the initial wrong state vector estimation starting
+TABLE III
+CLOCK CYCLES PER BASIC OPERA TION
+from two different initial errors. Speciﬁcally, the temporal
+offsets have been set to 30 and 60 min, respectively. The
+accuracy of the SoC estimation has been evaluated by means of
+the MSE between the real and theestimated SoC. Successively,
+the overall performance index SoC has been deﬁned as the
+average of the MSEs achieved among the two temporal offsets.
+The deﬁnition of the model ﬁtness F has required the
+evaluation of the computational cost as well as of the physical
+memory occupancy of the models under analysis. With regards
+to the memory occupancy, this value has been measured by
+counting the total number of ﬂoating point parameters N
+par to
+be memorized for executing the model.
+The evaluation of the computational cost has been based on
+the estimation of the model latency L, i.e., the total number
+of processor clock cycles needed for propagating the inputs
+to the model output. In order to do that, it has been counted
+the overall number of additions, multiplications, comparisons,
+and nonlinear transformations interesting each execution of the
+model. Successively, the latency has been evaluated through
+the summation of these values weighted by the expected
+number of clock cycles required for executing each basic
+operation. Therefore, L has been expressed as follows:
+L = N
+addLadd + NmulLmul + Ncmp Lcmp + NnltLnlt (7)
+where Nadd, Nmul, Ncmp,a n d Nnlt are the number of additions,
+multiplications, comparisons, a nd nonlinear transformations,
+respectively, whereas Ladd, Lmul, Lcmp,a n d Lnlt are the
+number of clock cycles related to each basic operation. The
+latter values have been set accordingly with the standard CPU
+latencies shown in Table III.
+Since the model approximates a dynamical system, it has
+been considered also its state-space dimension M for a more
+accurate determination of the computational cost. To this
+aim, it has been exploited that the model must be executed
+2M + 1 times during the prediction phase of SR-UKF [13].
+Therefore, the overall computational cost C has been evaluated
+by multiplying the model latency L by 2 M + 1
+C = (2M + 1)L. (8)
+The model ﬁtness F has been deﬁned by taking into account
+
+Vout , SoC, C,a n d Npar. However, all of these coefﬁcients
+belong to a different value range. Therefore, it has been
+necessary to make them compar able. To this aim, each term
+has been scaled in the range [0, 1] by applying a normal-
+ization with respect to the maximum and minimum values
+achieved among all the conﬁgurations of ENNC discussed in
+Section IV-C. Indicating with ˜
+Vout , ˜SoC, ˜C,a n d ˜Npar the
+normalized coefﬁcients, the ﬁtness F has been deﬁned with
+the following expression :
+F = α1 ˜Vout + α2 ˜SoC + α3 ˜C + α4 ˜Npar (9)
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 8 ===
+
+378 IEEE TRANSACTIONS ON NEURAL NETWORKS AND LEARNING SYSTEMS, VOL. 31, NO. 2, FEBRUARY 2020
+Fig. 6. Heatmap of the model performances Vout , SoC,a n d F over the
+NASA data set. Brighter colors: better performance.
+where α1, α2, α3,a n d α4 are the suitable weighting factors
+subject to α1 +α2 +α3 +α4 = 1. More precisely, the previous
+constraint, together with the applied normalization, ensures
+that F belongs to the same range [0, 1]. The weighting factors
+have been set as shown in Table IV. Herein, it has been
+chosen to give greater importance to the model accuracy and
+to its efﬁciency in the SoC estimation tasks, because these
+applications are the main reas on to develop electrochemical
+cell models.
+B. Discussion on the ENNC Conﬁgurations
+The values of 
+Vout , SoC,a n d F performed by the consid-
+ered conﬁgurations of ENNC above the NASA and the ePLB
+data sets are shown in Figs. 6 and 7, respectively.
+The ﬂexibility of the ENNC architecture is surely the
+ﬁrst remark to draw. Indeed, several model conﬁgurations
+have achieved effective results concerning both the model
+accuracy 
+Vout and the performance in the SoC estimation
+task SoC. Thus, it can be argued that the proposed model
+Fig. 7. Heatmap of the model performances Vout , SoC,a n d F over the
+ePLB data set. Brighter colors: better performance.
+TABLE IV
+WEIGHTING COEFFICIENTS FOR THE MODEL FITNESS
+can be effectively used in a wide range of applications. Indeed,
+it allows to pursue the maximu m performances according to
+the available measurements and to the speciﬁc requirements,
+concerning the model accuracy and its computational cost.
+Only two input conﬁgurations have appeared to be unsuitable
+for ENNC. The ﬁrst one considers only the current I
+in as an
+input of the MLPs, whereas the second conﬁguration uses both
+Iin and Tin as input quantities. Indeed, ENNC has performed a
+signiﬁcant worst SoC in the NASA data set with these input
+conﬁgurations, even considering different MLP architectures.
+The same conclusion can be drawn by analyzing the results
+performed in the ePLB data set, concerning the conﬁguration
+with only I
+in as an input.
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 9 ===
+
+LUZI et al. : WHITE-BOX ENNC MODEL FOR SoC ESTIMATION OF ELECTROCHEMICAL CELLS 379
+By analyzing the results achieved in the NASA data set,
+the model conﬁgurations can be split into four categories.
+Speciﬁcally, those including or not the temperature Tin in the
+input tuples uist, udyn,a n d uqst, and those having one or two
+hidden layers in the MLPs.
+The ﬁrst observation is that the use of two hidden layers
+has caused a general loss of performances in all of the three
+indices. In particular, the higher computational cost due to the
+presence of two hidden layers have caused a signiﬁcant worse
+ﬁtness F even in those few cases where the two layers resulted
+in a better 
+Vout and/or SoC. Moreover, it has been also
+observed that including dropout layers did not outcome in any
+relevant or systematic performance improvements, allowing
+to exclude that ENNC overﬁts the training data. Most likely,
+the loss of performances of the two hidden layers conﬁguration
+is related to an increased probability of GDBP to be stuck in
+local minima due to the higher number of weights and to the
+unsupervised learning that ch aracterizes each internal MLP.
+Therefore, the use of only one hidden layer is preferred.
+As expected, the inclusion of temperature in the input
+tuples is resulted in a general improvement of the model
+performances, even when two hidden layers have been con-
+sidered. Indeed, temperature is one of the physical quanti-
+ties mostly affecting the voltage response of electrochemical
+cells [14]. Therefore, the inclusion of T
+in in the input tuples
+is almost always advantageous whenever this measurement
+is available. The remarkable point of the achieved results is
+that the temperature information has been exploited without
+performing speciﬁc and time-c onsuming tests over the cells.
+Indeed, the most common procedure for investigating the
+temperature inﬂuence consists in performing several acquisi-
+tion campaigns by keeping the temperature constant through
+climatic chambers and by repeating the test swiping the tem-
+perature over suitable ranges. Consequently, these acquisition
+campaigns are very time-consuming and they require accurate
+and expensive equipment. Conversely, thanks to its neural
+networks architecture, the proposed ENNC has been able to
+track the temperature inﬂuen ce on each electrical component
+by considering only data acquired during the cell activity. This
+fact results in a more ﬂexible, more practical, and cheaper
+modeling technique.
+The results achieved in the ePLB data set conﬁrm the
+previous observations, concerning the use of one or two
+hidden layers. Indeed, also, in this case, it is evident that
+the loss of performances when two hidden layers have been
+considered. Again, the use of dropout layers did not result
+in a performance improvement, suggesting the same tendency
+of GDBP at being stuck in local minima. Unfortunately,
+temperature measurements were not available for this data set.
+Concerning the conﬁguration of both the hidden and output
+activation functions, it can be seen that their choice is not
+affecting signiﬁcantly the ﬁna l model performances. Except
+few cases, the three performance indices 
+Vout , SoC,a n d
+F are close to each other in both the data sets although
+different activation functions have been used. Consequently,
+the selection among tanh|relu and sig|lin must be guided by the
+requirements of the speciﬁc application in terms of real-time
+constraints and model effectiveness.
+TABLE V
+BEST MODEL CONFIGURATION PER INPUT TUPLE
+With the aim of a deeper analysis, the model conﬁgurations
+performing the best ﬁtness fo r each input tuple are shown
+in Table V. Herein, the conﬁgurations with the overall best
+ﬁtness along each data set are highlighted in bold. Table V
+provides a useful insight into helping at discerning the perfor-
+mances of the activation functi ons. Indeed, it is clear that the
+use of relu for the hidden layers and sig for the output layers
+appears to be the preferred setup. In fact, this conﬁguration
+has reached most frequently the best model ﬁtness F among
+the two data sets and the different input tuples. Moreover,
+the relu-sig conﬁguration has achieved the overall best results
+for the ePLB cell, as well as it has performed 
+Vout , SoC,
+and F very close to the best conﬁguration in the NASA data
+set, as shown in Fig. 6.
+C. Comparison With ECM and NNE
+The performances of ENNC have been compared with those
+achieved by ECM and NNE. Speci ﬁcally, the comparison has
+aimed at validating the performances of the proposed modeling
+technique, together with providing proofs about the beneﬁts of
+the white-box approach discussed in Section III.
+ECM has been conﬁgured in accordance with [17]. More
+precisely, a total of 3 RC dipoles have been used for modeling
+the dynamic voltage response Vdyn, whereas the system identi-
+ﬁcation task has been performed by means of a hybrid genetic
+particle swarm optimization (HG-PSO) [28]. HG-PSO aims
+at ﬁnding the parameters o f ECM by minimizing the MSE
+between the measured and the estimated voltage response
+V
+out. Speciﬁcally, the algorithm has been conﬁgured with
+50 individuals and it has been run for 2000 iterations, aiming
+at matching the number of epochs used for training ENNC.
+The implementation of the NNE model is speciﬁed in [25].
+Nevertheless, some further modiﬁcations have been applied in
+this case. First, the functional reservoir of the FLNN modeling
+V
+qst has been set up in accordance with that used in ENNC.
+Consequently, Bernstein polynomials have been preferred to
+the Chebyshev ones. Second, all the applicable input conﬁg-
+urations have been tested also for NNE. However, only four
+possibilities were available for this kind of model because of
+the lack of ﬂexibility explained in Section II. More precisely,
+the current I
+in needs to be always included in the input tuples
+due to the speciﬁc architecture of NNE. The framework Keras
+has been considered again for both the implementation and the
+training of the model. Moreover, the learning procedure has
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 10 ===
+
+380 IEEE TRANSACTIONS ON NEURAL NETWORKS AND LEARNING SYSTEMS, VOL. 31, NO. 2, FEBRUARY 2020
+TABLE VI
+COMPARISON AMONG ENNC, NNE, AND ECM
+been performed with the Nadam optimizer and 2000 epochs
+have been considered in order to match those used for ENNC.
+All the models have been compared in terms of the perfor-
+mance indices Vout , SoC,a n d F. Speciﬁcally, the SR-UKF
+related to ENNC and ECM has to estimate a 3-D state vector
+and a 4-D state vector, respectively. For both the models,
+the state variables are SoC and the voltage responses of each
+RC dipole. Conversely, the SR-UKF related to the NNE model
+has to estimate a 6-D state vector, corresponding to SoC and
+the output of each leaky integrator neuron comprising the sub-
+network related to V
+dyn [25]. In order to get comparable values
+for the ﬁtness F among the three models, the normalization
+of Vout , SoC, C,a n d Npar has been performed again with
+respect to the maximum and minimum values obtained by the
+conﬁgurations of ENNC. In addition, the average training time
+and the average time for completing one SR-UKF step have
+been considered as further terms of comparison. The obtained
+results are shown in Table VI.
+The advantage of the proposed white-box modeling tech-
+nique is evident. Indeed, ENNC has achieved the best per-
+formances in all the three indices, both in the NASA and
+in the ePLB data sets. In particular, the proposed model
+has reached a signiﬁcant improvement in the ﬁtness F with
+respect to both ECM and NNE, meaning that ENNC offers
+a relevant advantage in terms of model effectiveness and
+computational cost. Furthermore, the results performed in the
+ePLB data set are remarkable. In fact, ENNC has proved
+to be signiﬁcantly more effective in dealing with the more
+realistic application of the eP LB cell. Indeed, it has achieved
+the best performances for every input conﬁguration and it
+has provided improvements up to one order of magnitude
+among the three performance indices. Conversely, it is clearly
+the unsuitability of ECM. Although this model has reached
+worst but still comparable performances in the NASA data
+set, ECM has shown a signiﬁcant loss of effectiveness in
+the more realistic application of the ePLB cell. This fact
+highlights the importance of tracking the nonlinear behaviors
+of electrochemical cells in order to develop effective models.
+ENNC has shown promising performances also concerning
+the computational cost. With regards to the training time,
+the proposed model has been slightly outperformed by NNE.
+Indeed, ENNC has required about twice the time for com-
+pleting the training procedure. Nevertheless, the training time
+is still comparable and this wor st result is largely counter-
+balanced by the better effectiveness and lower computational
+cost of ENNC. Conversely, ECM has shown again a signiﬁcant
+unsuitability, having a training time one order of magnitude
+greater than those of ENNC and NNE. The same conclusion
+can be drawn by analyzing the average time per SR-UKF
+step. In this case, ECM has required only about 0 .50 ms for
+completing one estimation step. Conversely, NNE was largely
+penalized by its 6-D state-space dimension and it has required
+about 3–4 ms per SR-UKF step. Also, in this case, ENNC has
+reached the best tradeoff, since it has taken about 1–2 ms per
+SR-UKF step, together with a signiﬁcant better SoC estimation
+accuracy.
+VI. C
+ONCLUSION
+This paper proposes a novel modeling technique of elec-
+trochemical cells to be applied in SoC estimation problems.
+The new model has been developed pursuing three main
+properties that help at improving the performances in the SoC
+estimation task. First, it is necessary to provide useful insights
+into the physics of the cell for exposing information about
+SoC. Second, it is necessary to track and to approximate all
+the nonlinearities in the most accurate way. Third, system
+identiﬁcation has to be as ﬂexible as possible. Thus, a novel
+neural networks model possessing the white-box property has
+been proposed with ENNC. Herein, the system equations of
+the white-box ECM model have been combined with a neural
+network-based modeling technique. More precisely, each resis-
+tance and capacitance of ECM has been approximated with a
+dedicated neural network. Thus, the ECM equations ensure
+useful insights into the physics of the cell, whereas neural
+networks have allowed both to model the nonlinearities of
+electrochemical cells and to gua rantee a ﬂexible system iden-
+tiﬁcation procedure.
+The main novelty consists in the way that neural networks
+have been combined with ECM for developing a suitable,
+accurate, and ﬂexible model. Indeed, to the best of the authors’
+knowledge, this is the ﬁrst time that this kind of modeling
+technique has been used for el ectrochemical cells. The main
+advantage is that the proposed approach allows to completely
+satisfy all of the three modeling properties discussed ear-
+lier. Indeed, black-box models offer nonlinear approximation
+capabilities and ﬂexible system identiﬁcation procedures, but
+they do not provide any insight into the physics of the cell.
+ECMs have a complete insight into the cell physics, but they
+can achieve a ﬂexible system identiﬁcation procedure only
+with an almost linear architect ure. Gray-box NNE is the only
+modeling technique that ensures all of the three properties.
+Nevertheless, its architectural constraints limit the number of
+nonlinear relationships that it can model. Conversely, ENNC
+has a white-box architecture, it is able to characterize almost
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 11 ===
+
+LUZI et al. : WHITE-BOX ENNC MODEL FOR SoC ESTIMATION OF ELECTROCHEMICAL CELLS 381
+all of the possible nonlinear relationships, and it has a ﬂexible
+system identiﬁcation procedur e based on the learning capabil-
+ities of neural networks.
+A wide analysis of several model conﬁgurations has been
+performed. In particular, it has been investigated the impact of
+using different input quantities, a different number of layers,
+and different activation functions. Moreover, the performances
+of ENNC have been compared with those of ECM and NNE
+in terms of model accuracy, effectiveness in the SoC task,
+and computational cost. The achieved results have proved
+the effectiveness and the robustness of the model in front
+of different conﬁgurations. Furthermore, it has been shown
+that ENNC offers signiﬁcant performance improvements with
+respect to ECM and NNE, especially in the more realistic
+ePLB data set.
+Future works will focus on the implementation of ENNC
+in an embedded BMS in order to test its performances in
+a real environment. Speciﬁca lly, it will be investigated its
+ability to perform all the BMS task in real-time, considering
+also a possible hardware acceleration in FPGAs. Moreover,
+the feasibility of an online training of the whole network will
+be investigated.
+R
+EFERENCES
+[1] The Paris Agreement , United Nation Climate Change Conf., 2015.
+[Online]. Available: https://unfccc.int/process-and-meetings/the-paris-
+agreement/the-paris-agreement
+[2] S. Leonori, A. Martino, A. Ri zzi, and F. M. F. Mascioli, “ANFIS
+synthesis by clustering for microgrids EMS design,” in Proc. 9th Int.
+Joint Conf. Comput. Intell. (IJCCI) . SciTePress, 2017, pp. 328–337.
+[3] S. Leonori, M. Paschero, A. Rizzi, and F. M. F. Mascioli, “An optimized
+microgrid energy management system based on FIS-MO-GA paradigm,”
+in Proc. IEEE Int. Conf. Fuzzy Syst. (FUZZ) , Naples, Italy, Jul. 2017,
+pp. 1–6.
+[4] E. D. Santis, A. Rizzi, and A. Sadeghian, “Hierarchical genetic opti-
+mization of a fuzzy logic system for energy ﬂows management in
+microgrids,” Appl. Soft Comput. , vol. 60, pp. 135–149, Nov. 2017.
+[5] F. Possemato, M. Paschero, L. Livi, A. Rizzi, and A. Sadeghian,
+“On the impact of topological properties of smart grids in power losses
+optimization problems,” Int. J. Electr . Power Energy Syst. , vol. 78,
+pp. 755–764, Jun. 2016.
+[6] M. Ehsani, Y . Gao, and A. Emadi, Modern Electric, Hybrid Electric,
+and Fuel Cell Vehicles: Fundamentals, Theory, and Design . Boca Raton,
+FL, USA: CRC Press, 2009.
+[7] S. Xie, W. Zhong, K. Xie, R. Yu, and Y . Zhang, “Fair energy scheduling
+for vehicle-to-grid networks usin g adaptive dynamic programming,”
+IEEE Trans. Neural Netw. Learn. Syst. , vol. 27, no. 8, pp. 1697–1707,
+Aug. 2016.
+[ 8 ] B .K u m a r ,N .K h a r e ,a n dP .K .C h a turvedi, “Advanced battery manage-
+ment system using MATLAB/Simulink,” inProc. IEEE Int. T elecommun.
+Energy Conf. (INTELEC) , Oct. 2015, pp. 1–6.
+[9] M. Luzi, M. Paschero, A. Rizzi , and F. M. F. Mascioli, “A binary PSO
+approach for real time optimal balancing of electrochemical cells,” in
+Proc. Int. Joint Conf. Neural Netw. (IJCNN) , Jul. 2018, pp. 1–8.
+[10] W. Liu, Hybrid Electric Vehicle System Modeling and Control . Hoboken,
+NJ, USA: Wiley, 2013.
+[11] W.-Y . Chang, “The state of charge estimating methods for battery:
+Ar e v i e w , ” ISRN Appl. Math. , vol. 2013,
+Jul. 2013, Art. no. 953792. [Online]. Available:
+https://www.hindawi.com/journals/isrn/2013/953792/cta/
+[12] G. L. Plett, “Extended Kalman ﬁlte ring for battery management systems
+of LiPB-based HEV battery packs,” J. Power Sources , vol. 134, no. 2,
+pp. 262–276, 2004.
+[13] M. Luzi, M. Paschero, A. Rossini, A. Rizzi, and F. M. F. Mascioli,
+“Comparison between two nonlinear Kalman ﬁlters for reliable SoC
+estimation on a prototypal BMS,” in Proc. 42nd Annu. Conf. IEEE Ind.
+Electron. Soc. (IECON) , Oct. 2016, pp. 5501–5506.
+[14] G. Fan, K. Pan, G. L. Storti, M. Canova, J. Marcicki, and X. G. Yang,
+“A reduced-order multi-scale, multi-dimensional model for performance
+prediction of large-format Li-ion cells,” J. Electrochem. Soc. , vol. 164,
+no. 2, pp. A252–A264, 2017.
+[15] K. A. Smith, C. D. Rahn, and C.-Y . Wang, “Control oriented 1D
+electrochemical model of lithium ion battery,”Energy Convers. Manage.,
+vol. 48, no. 9, pp. 2565–2578, Sep. 2007.
+[16] T. Tanaka et al. , “Accurate and versatile simulation of transient
+voltage proﬁle of lithium-ion secondary battery employing internal
+equivalent electric circuit,” Appl. Energy , vol. 143, pp. 200–210,
+Apr. 2015.
+[17] M. Luzi, M. Paschero, A. Rizzi, and F. M. F. Mascioli, “An improved
+PSO for ﬂexible parameters identiﬁcation of lithium cells equivalent
+circuit models,” in Neural Advances in Processing Nonlinear Dynamic
+Signals, A. Esposito, M. Faundez-Zanuy, F. C. Morabito, and E. Pasero,
+Eds. Vietri sul Mare, Italy: Springer, 2019, pp. 229–238.
+[18] S. Lu and T. Ba¸sar, “Robust nonlinear system identiﬁcation using neural-
+network models,” IEEE Trans. Neural Netw., vol. 9, no. 3, pp. 407–429,
+May 1998.
+[19] S. A. Billings and H.-L. Wei, “A new class of wavelet networks for
+nonlinear system identiﬁcation,” IEEE Trans. Neural Netw. , vol. 16,
+no. 4, pp. 862–874, Jul. 2005.
+[20] S. Swayamsiddha, S. Mondal, and H. P. Thethi, “Identiﬁcation of
+nonlinear dynamic systems using differential evolution based update
+algorithms and chebyshev functional link artiﬁcial neural network,”
+in Proc. 33rd Int. Conf. Comput. Intell. Inform. Technol. (CIIT) ,
+Oct. 2013, pp. 508–513.
+[21] X. M. Ren and A. B. Rad, “Identiﬁcation of nonlinear systems
+with unknown time delay based on time-delay neural networks,”
+IEEE Trans. Neural Netw. , vol. 18, no. 5, pp. 1536–1541,
+Sep. 2007.
+[22] M. Charkhgard and M. Farrokhi, “State-of-charge estimation for lithium-
+ion batteries using neural networks and EKF,” IEEE Trans. Ind.
+Electron., vol. 57, no. 12, pp. 4178–4187, Dec. 2010.
+[23] J. Du, Z. Liu, and Y . Wang, “State of charge estimation for Li-ion battery
+based on model from extreme learning machine,” Control Eng. Pract. ,
+vol. 26, pp. 11–19, May 2014.
+[24] G. Dong, X. Zhang, C. Zhang, and Z. Chen, “A method for state
+of energy estimation of lithium-ion batteries based on neural network
+model,” Energy, vol. 90, pp. 879–888, Oct. 2015.
+[25] M. Luzi, M. Paschero, A. Rizzi, E. Maiorino, and F. M. F. Mascioli,
+“A novel neural networks ensemble approach for modeling electro-
+chemical cells,” IEEE Trans. Neural Netw. Learn. Syst. , vol. 30, no. 2,
+pp. 343–354, Feb. 2019.
+[26] M. Paschero, G. L. Storti, A. Rizzi, F. M. F. Mascioli, and G. Rizzoni,
+“A novel mechanical analogy-based battery model for SoC estimation
+using a multicell EKF,” IEEE Trans. Sustain. Energy , vol. 7, no. 4,
+pp. 1695–1702, Oct. 2016.
+[27] M. Luzi, M. Paschero, A. Rizzi, and F. M. F. Mascioli, “An ANFIS
+based system identiﬁcation proce dure for modeling electrochemical
+cells,” in Proc. Int. Joint Conf. Neural Netw. (IJCNN) , Jul. 2018,
+pp. 1–8.
+[28] M. Luzi, M. Paschero, A. Rizzi, and F. M. F. Mascioli, “A PSO algorithm
+for transient dynamic modeling of lithium cells through a nonlinear
+RC ﬁlter,” in Proc. IEEE Congr . Evol. Comput. (CEC) , Jul. 2016,
+pp. 279–286.
+[29] K.-S. Ng, Y .-F. Huang, C.-S. Moo, and Y .-C. Hsieh, “An enhanced
+coulomb counting method for estimatin g state-of-charge and state-of-
+health of lead-acid batteries,” in Proc. 31st Int. Telecommun. Energy
+Conf. (INTELEC) , Oct. 2009, pp. 1–5.
+[30] H. Jaeger, M. Lukoševiˇcius, D. Popovici, and U. Siewert, “Optimization
+and applications of echo state networ ks with leaky- integrator neurons,”
+Neural Netw., vol. 20, no. 3, pp. 335–352, Apr. 2007.
+[31] S. Dehuri and S.-B. Cho, “A compre hensive survey on functional link
+neural networks and an adaptive PSO–BP learning for CFLNN,” Neural
+Comput. Appl. , vol. 19, no. 2, pp. 187–205, 2010.
+[32] M. Paschero, V . Di Giacomo, G. Del Vescovo, A. Rizzi, and
+F. M. F. Mascioli, “Estimation of Lithium Polymer cell characteris-
+tic parameters through genetic algorithms,” in Proc. 19th Int. Elect.
+Mach. (ICEM) , Sep. 2010, pp. 1–6.
+[33] B. Bole, C. Kulkarni, and M. Daigle, “Randomized battery usage
+data set,” NASA Ames Prognostics Data Repository, NASA Ames
+Res. Center, Moffett Field, CA , USA, Tech. Rep., 2014. [Online].
+Available: https://ti.arc.nasa.gov/tech/dash/groups/pcoe/prognostic-data-
+repository/
+Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 12 ===
+
+382 IEEE TRANSACTIONS ON NEURAL NETWORKS AND LEARNING SYSTEMS, VOL. 31, NO. 2, FEBRUARY 2020
+Massimiliano Luzi (S’16–M’19) received the bach-
+elor’s degree in electronic engineering and the mas-
+ter’s degree in electronic engineering, with a focus
+on signal processing, from the University of Rome
+“La Sapienza,” Rome, Italy, in 2010 and 2014,
+respectively, and the Ph.D. degree in information and
+communication technology from the Department of
+Information Engineering, Electronics, and Telecom-
+munications, University of Rome “La Sapienza”
+in 2019.
+Since 2016, he has been with the Intelligent Sys-
+tems Laboratory, Polo per la Mobilità Sostenibile Laboratories (POMOS),
+Rome. He is involved in the study of the application of computational
+intelligence approaches, such as neural networks and evolutionary algorithms,
+in several ﬁelds of interest, such as modeling and optimization for energy efﬁ-
+ciency, battery management systems, multimedia and content-based retrieval,
+data mining, and knowledge discovery. H is current research interests include
+the problem of the modeling and management of electrochemical cells for the
+automotive and the energy distribution i ndustries, especially focusing on the
+area of soft computing, pattern recognition, and computational intelligence.
+Fabio Massimo Frattale Mascioli (M’18) received
+the M.S. and Ph.D. degrees in information and
+communication engineering from the University of
+Rome “La Sapienza,” Rome, Italy, in 1989 and 1995,
+respectively.
+In 1996, he was as an Assistant Professor with
+the Department of Information Engineering, Elec-
+tronics, and Telecommunications (DIET), University
+of Rome “La Sapienza,” where he was promoted to
+an Associate Professor of circuit theory in 2000 and
+became a Full Professor in 2011. Since 2007, he has
+been the Scientiﬁc Director of the Polo per la Mobilità Sostenibile Labo-
+ratories (POMOS), Rome. He is curre ntly a Coordinator of the European
+Project Life for Silver Coast. He has authored or co-authored more than
+170 scientiﬁc works. His current resear ch interest include neural networks
+and neurofuzzy systems and their applications to clustering, classiﬁcation,
+and function approximation problems, circuit modeling for vibration damping,
+energy-conversion systems, smart energy infrastructures, and electric and
+hybrid vehicles.
+Maurizio Paschero received the M.S. degree in
+electronic engineering and the Ph.D. degree in infor-
+mation and communication engineering from the
+University of Rome “La Sapienza,” Rome, Italy,
+in 2003 and 2006, respectively, and the Ph.D.
+in mechanical engineering from Virginia Polytechnic
+Institute and State University, Blacksburg, V A, USA,
+in 2008.
+Since 2008, he has been a Post-Doctoral Research
+Associate with the Department of Information Engi-
+neering, Electronics, and Telecommunications, Uni-
+versity of Rome “La Sapienza,” where he is with the Polo per la Mobilità
+Sostenibile Laboratories (POMOS), R ome. He has authored or co-authored
+more than 30 scientiﬁc publications on in ternational journals and conferences.
+His current research interests include smart grids, multiphysic circuital mod-
+eling, intelligent signal processing, and battery modeling.
+Antonello Rizzi (M’99–SM’17) received the Ph.D.
+degree in information and communication engineer-
+ing from the University of Rome “La Sapienza,”
+Rome, Italy.
+In 2000, he joined the Information and Com-
+munication Department, as an Assistant Professor.
+Since 2010, he has been with the Department of
+Information Engineering, Electronics, and Telecom-
+munications, University of Rome “La Sapienza.”
+Since 2008, he has been the Scientiﬁc Coordinator
+and Technical Director of the research and develop-
+ment activities of the Intelligent Systems Laboratory, Polo per la Mobilità
+Sostenibile Laboratories (POMOS), Rome. He is currently involved in smart
+grids and microgrids modeling and control, battery management systems,
+granular computing, data mining and knowledge discovery, classiﬁcation and
+clustering systems for structured pa tterns, graph and sequence matching,
+natural language processing, agent-base d clustering, parallel and distributed
+computing. He has authored or co-aut hored more than 160 international
+journal/conference articles and book ch apters. His current research inter-
+ests include computational intelligen ce and pattern recognition, including
+supervised and unsupervised machine l earning techniques, neural networks,
+fuzzy systems, and evolutionary algorithms, and the design of automatic
+modeling systems, especially focusing on classiﬁcation, clustering, function
+approximation, and prediction problems.Authorized licensed use limited to: Universita degli Studi di Roma La Sapienza. Downloaded on April 10,2024 at 14:37:09 UTC from IEEE Xplore.  Restrictions apply. 
