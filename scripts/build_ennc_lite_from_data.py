@@ -49,7 +49,7 @@ def main():
     parser = argparse.ArgumentParser(description="Build ENNC-lite LUT directly from train RW MAT data.")
     parser.add_argument(
         "--train_glob",
-        default="data/ennc_train_rw/trainRW*.mat",
+        default="ENNC/ENNC/Ststem Identification/Models/trainRW*.mat",
         help="Glob for training MAT files.",
     )
     parser.add_argument("--out_json", default="data/ennc_lite_model.json", help="Output JSON file.")

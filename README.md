@@ -92,17 +92,18 @@ Output folders:
 You can run ENNC-lite immediately after clone using the included model files:
 - `data/ennc_lite_model.json`
 - `data/ennc_lite_model_online.json`
+- ENNC source + training datasets are included under: `ENNC/`
 
 ### 1. (Optional) Rebuild ENNC-lite LUT model from MAT data
 
-Place your ENNC train RW `.mat` files under:
-- `data/ennc_train_rw/` (example: `data/ennc_train_rw/trainRW1.mat`)
+Default train data location used by the script:
+- `ENNC/ENNC/Ststem Identification/Models/trainRW*.mat`
 
 Example:
 
 ```bash
 python .\scripts\build_ennc_lite_from_data.py ^
-  --train_glob "data\ennc_train_rw\trainRW*.mat" ^
+  --train_glob "ENNC\ENNC\Ststem Identification\Models\trainRW*.mat" ^
   --out_json "data\ennc_lite_model.json" ^
   --soc_points 41 ^
   --i_points 61 ^
