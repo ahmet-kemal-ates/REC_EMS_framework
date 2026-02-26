@@ -1,5 +1,39 @@
 # REC EMS Framework + ENNC-lite Integration
 
+## Quick Start (IDE Setup)
+
+### 1. Clone and open branch
+
+```bash
+git clone https://github.com/ahmet-kemal-ates/copy_REC_EMS_framework.git
+cd copy_REC_EMS_framework
+git checkout ennc-lite-integration
+```
+
+Open this folder in your IDE (VS Code / PyCharm).
+
+### 2. Create and activate virtual environment
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. First sanity run
+
+```bash
+python .\main.py --num_MGs 1 --data_file .\data\data_linear_regular_fast.json --simulation offline --approach hier --execution 1 --parallelization no --offline_train_days 1 --save_dir results_lite --dynamic_dir quick_start_linear
+```
+
 ## What Was Done
 
 This branch integrates a new `ennc_lite` battery model into the REC EMS framework as a fully runnable ESS option.
@@ -21,6 +55,8 @@ Implemented changes:
 ```bash
 pip install -r requirements.txt
 ```
+
+`requirements.txt` already includes the plotting dependencies used by benchmark/report scripts.
 
 Run commands from project root:
 - `C:\Users\Asus\Desktop\Ahmet\VScodeFiles\integration_v2\original_framework`

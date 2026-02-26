@@ -1,8 +1,10 @@
+# Core numerical/data stack
 contourpy==1.3.0
 cycler==0.12.1
 fonttools==4.54.1
 joblib==1.4.2
 kiwisolver==1.4.7
+# Plotting is required by benchmark/report graph scripts
 matplotlib==3.9.2
 networkx==3.4.2
 numpy==2.1.2
