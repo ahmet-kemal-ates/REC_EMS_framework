@@ -127,3 +127,8 @@ share/
 .node_modules
 .notes/
 **/**-todo.md
+
+# Project-generated outputs (keep repository lean for distribution)
+.venv/
+data/seed_cfg/
+results_lite/

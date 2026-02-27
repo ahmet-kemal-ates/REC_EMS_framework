@@ -116,6 +116,7 @@ Output paths:
 - `scripts/summarize_seed_subset.py`
 - `scripts/generate_selected_trajectories.py`
 - `scripts/summarize_ess_behavior.py`
+- `scripts/online_requirement_sweep.py`
 
 Typical reduced workflow:
 1. Run selected comparison cases with `main.py`.
@@ -124,29 +125,16 @@ Typical reduced workflow:
 4. Run seed subset and summarize (`summarize_seed_subset.py`).
 5. Generate trajectories and ESS behavior summaries.
 
-## Final Exam Artifacts
-All generated exam artifacts are in:
+## Generated Artifacts
+This branch is intentionally lean: generated outputs are not versioned.
+
+After running experiments, artifacts are created locally under:
+- `results_lite/offline/...`
+- `results_lite/online/...`
+- `results_lite/benchmarks/...`
+
+Example report directory after generation:
 - `results_lite/benchmarks/case_matrix_report/`
-
-Main files:
-- `final_exam_report.md`
-- `comparison_report.md`
-- `runtime_report.md`
-- `robustness_report.md`
-- `comparison_summary.csv`
-- `runtime_case_summary.csv`
-- `robustness_summary.csv`
-- `ess_behavior_summary.csv`
-
-Figures:
-- `figure_1_grouped_cost.png`
-- `figure_2_delta_pct.png`
-- `figure_3_grouped_monthly.png`
-- `figure_4_gain_heatmap.png`
-- `figure_5_runtime_grouped.png`
-- `figure_6_runtime_gain_pct.png`
-- `figure_7_robustness_errorbars.png`
-- `trajectories/*.png`
 
 ## Notes
 - `ennc_lite` is stronger in tested offline scenarios, while `linear` is slightly better in tested online scenarios.
