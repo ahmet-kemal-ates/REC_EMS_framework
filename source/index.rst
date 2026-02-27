@@ -1,19 +1,32 @@
-.. REC-EMS documentation master file, created by
-   sphinx-quickstart on Tue Apr 16 08:33:15 2024.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+REC-EMS + ENNC-lite Documentation
+=================================
 
-Welcome to REC-EMS's documentation!
-===================================
+This documentation describes the integrated REC hierarchical EMS framework with a modular,
+data-driven ESS model (ENNC-lite), including implementation structure, configuration, execution
+workflows, and reproducible reporting.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
+   :caption: User Guide
 
+   overview
+   methodology
+   architecture
+   configuration
+   quickstart
+   running-simulations
+   comparison-protocol
+   script-reference
+   outputs
 
+.. toctree::
+   :maxdepth: 2
+   :caption: API Reference
 
-Indices and tables
-==================
+   api/index
+
+Reference
+=========
 
 * :ref:`genindex`
 * :ref:`modindex`
