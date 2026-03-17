@@ -395,7 +395,7 @@ Key fields relevant to ESS model selection:
 
 ## Notes
 
-- `results/` is excluded from version control (outputs can be large).
+- `results/` is versioned and contains the full thesis run outputs (36 valid runs, figures, and `runs.csv`).
 - KAN inference requires only NumPy — `best_model.pt` is only needed to retrain.
 - Empirical model is excluded from the thesis comparison (ECM parameter mismatch
   causes SoE bounds violations on every run).
