@@ -1,0 +1,81 @@
+{
+  "timestamp": "20260316_154601",
+  "train_days": 90,
+  "num_mgs": 2,
+  "models": [
+    "linear",
+    "kan"
+  ],
+  "simulations": [
+    "offline",
+    "online"
+  ],
+  "par_modes": [
+    "no",
+    "yes"
+  ],
+  "seeds": [
+    10
+  ],
+  "n_completed": 0,
+  "n_failed": 8,
+  "scenario_stats": {},
+  "failed_runs": [
+    {
+      "model": "linear",
+      "simulation": "offline",
+      "parallelization": "no",
+      "seed": 10,
+      "error": "main.py failed:\nTraceback (most recent call last):\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\main.py\", line 6, in <module>\n    from Utility.Utility import Utility\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\Utility\\Utility.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+    },
+    {
+      "model": "linear",
+      "simulation": "offline",
+      "parallelization": "yes",
+      "seed": 10,
+      "error": "main.py failed:\nTraceback (most recent call last):\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\main.py\", line 6, in <module>\n    from Utility.Utility import Utility\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\Utility\\Utility.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+    },
+    {
+      "model": "linear",
+      "simulation": "online",
+      "parallelization": "no",
+      "seed": 10,
+      "error": "main.py failed:\nTraceback (most recent call last):\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\main.py\", line 6, in <module>\n    from Utility.Utility import Utility\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\Utility\\Utility.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+    },
+    {
+      "model": "linear",
+      "simulation": "online",
+      "parallelization": "yes",
+      "seed": 10,
+      "error": "main.py failed:\nTraceback (most recent call last):\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\main.py\", line 6, in <module>\n    from Utility.Utility import Utility\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\Utility\\Utility.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+    },
+    {
+      "model": "kan",
+      "simulation": "offline",
+      "parallelization": "no",
+      "seed": 10,
+      "error": "main.py failed:\nTraceback (most recent call last):\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\main.py\", line 6, in <module>\n    from Utility.Utility import Utility\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\Utility\\Utility.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+    },
+    {
+      "model": "kan",
+      "simulation": "offline",
+      "parallelization": "yes",
+      "seed": 10,
+      "error": "main.py failed:\nTraceback (most recent call last):\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\main.py\", line 6, in <module>\n    from Utility.Utility import Utility\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\Utility\\Utility.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+    },
+    {
+      "model": "kan",
+      "simulation": "online",
+      "parallelization": "no",
+      "seed": 10,
+      "error": "main.py failed:\nTraceback (most recent call last):\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\main.py\", line 6, in <module>\n    from Utility.Utility import Utility\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\Utility\\Utility.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+    },
+    {
+      "model": "kan",
+      "simulation": "online",
+      "parallelization": "yes",
+      "seed": 10,
+      "error": "main.py failed:\nTraceback (most recent call last):\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\main.py\", line 6, in <module>\n    from Utility.Utility import Utility\n  File \"C:\\Users\\Asus\\Desktop\\Ahmet\\VScodeFiles\\ENNC+KAN\\REC_EMS_framework-ENNC-KAN\\Utility\\Utility.py\", line 3, in <module>\n    import matplotlib.pyplot as plt\nModuleNotFoundError: No module named 'matplotlib'\n"
+    }
+  ]
+}

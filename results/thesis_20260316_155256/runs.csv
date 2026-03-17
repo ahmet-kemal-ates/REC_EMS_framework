@@ -1,0 +1,2 @@
+model,simulation,parallelization,seed,min_cost,min_daily_cost,min_monthly_cost,no_pv_cost,elapsed_sec,results_path
+linear,offline,no,10,1.01,1.01,31.31,2.4226587264000004,15.2,C:\Users\Asus\Desktop\Ahmet\VScodeFiles\ENNC+KAN\REC_EMS_framework-ENNC-KAN\results\thesis_20260316_155256\offline\hier\linear_offline_parno_s10\test\results_exec_0\results.json

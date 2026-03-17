@@ -1,0 +1,29 @@
+{
+  "timestamp": "20260316_155256",
+  "train_days": 90,
+  "num_mgs": 1,
+  "models": [
+    "linear"
+  ],
+  "simulations": [
+    "offline"
+  ],
+  "par_modes": [
+    "no"
+  ],
+  "seeds": [
+    10
+  ],
+  "n_completed": 1,
+  "n_failed": 0,
+  "scenario_stats": {
+    "linear_offline_parno": {
+      "n": 1,
+      "mean": 1.01,
+      "std": 0.0,
+      "min": 1.01,
+      "max": 1.01
+    }
+  },
+  "failed_runs": []
+}

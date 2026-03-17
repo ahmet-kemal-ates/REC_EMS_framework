@@ -1,0 +1,130 @@
+{
+  "name_fis": "fis_energy_community",
+  "type_fis": "mamdami",
+  "n_input": 1,
+  "n_output": 1,
+  "n_rules": 5,
+  "and_method": "min",
+  "or_method": "max",
+  "imp_method": "min",
+  "agg_method": "max",
+  "defuzz_method": "centroid",
+  "name_input": "SoE",
+  "range_i": [
+    0,
+    1
+  ],
+  "n_MF_i": 5,
+  "name_MF_1_i": "very_low",
+  "name_MF_2_i": "low",
+  "name_MF_3_i": "medium",
+  "name_MF_4_i": "high",
+  "name_MF_5_i": "very_high",
+  "type_MF_1_i": "trapmf",
+  "type_MF_2_i": "trimf",
+  "type_MF_3_i": "trimf",
+  "type_MF_4_i": "trimf",
+  "type_MF_5_i": "trapmf",
+  "abscissas_MF_1_i": [
+    -0.1,
+    0.0,
+    0.67,
+    1.1
+  ],
+  "abscissas_MF_2_i": [
+    0.02,
+    0.31,
+    0.58
+  ],
+  "abscissas_MF_3_i": [
+    0.07,
+    0.53,
+    0.93
+  ],
+  "abscissas_MF_4_i": [
+    0.62,
+    0.7,
+    0.78
+  ],
+  "abscissas_MF_5_i": [
+    1.1,
+    1.1,
+    1.1,
+    1.1
+  ],
+  "name_output": "dec",
+  "range_o": [
+    0,
+    1
+  ],
+  "n_MF_o": 5,
+  "name_MF_1_o": "very_low",
+  "name_MF_2_o": "low",
+  "name_MF_3_o": "medium",
+  "name_MF_4_o": "high",
+  "name_MF_5_o": "very_high",
+  "type_MF_1_o": "trapmf",
+  "type_MF_2_o": "trimf",
+  "type_MF_3_o": "trimf",
+  "type_MF_4_o": "trimf",
+  "type_MF_5_o": "trapmf",
+  "abscissas_MF_1_o": [
+    -0.1,
+    0.0,
+    0.16,
+    0.35
+  ],
+  "abscissas_MF_2_o": [
+    0.16,
+    0.27,
+    0.44
+  ],
+  "abscissas_MF_3_o": [
+    0.13,
+    0.52,
+    0.87
+  ],
+  "abscissas_MF_4_o": [
+    0.15,
+    0.68,
+    1.1
+  ],
+  "abscissas_MF_5_o": [
+    1.1,
+    1.1,
+    1.1,
+    1.1
+  ],
+  "rules": [
+    [
+      1,
+      1,
+      0.51,
+      3
+    ],
+    [
+      2,
+      1,
+      0.57,
+      3
+    ],
+    [
+      3,
+      1,
+      0.44,
+      3
+    ],
+    [
+      4,
+      1,
+      0.51,
+      2
+    ],
+    [
+      5,
+      1,
+      0.48,
+      2
+    ]
+  ]
+}
